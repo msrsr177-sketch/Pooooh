@@ -1,0 +1,107 @@
+name: Build APK & Professional Web PWA
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: 
+
+# إعطاء الصلاحيات اللازمة لنشر موقع الويب على GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# منع التداخل إذا تم عمل أكثر من Push في نفس الوقت
+concurrency:
+  group: "build-and-deploy"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Web & Release APK
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm' # [إضافة احترافية] تسريع البناء عبر حفظ تخزين الحزم (Caching)
+
+      - name: Install Web Dependencies
+        # [إضافة احترافية] استخدام npm ci بدلاً من npm install لضمان تطابق النسخ وتجنب الأخطاء
+        run: |
+          npm ci
+          npm run build --if-present
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '21'
+
+      - name: Initialize & Sync Capacitor
+        run: |
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+          mkdir -p dist
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          
+          npx @capacitor/assets generate --android --assetPath assets
+          npx cap sync android
+
+      - name: Fix Android Build Issues (Magic Fixes)
+        run: |
+          if [ -d "android" ]; then
+            cd android
+            rm -f gradle/wrapper/gradle-wrapper.jar
+            curl -L https://raw.githubusercontent.com/gradle/gradle/master/gradle/wrapper/gradle-wrapper.jar -o gradle/wrapper/gradle-wrapper.jar
+            echo "android.useAndroidX=true" > gradle.properties
+            echo "android.enableJetifier=true" >> gradle.properties
+            sed -i '/dependencies {/a \    modules { module("org.jetbrains.kotlin:kotlin-stdlib-jdk7") { replacedBy("org.jetbrains.kotlin:kotlin-stdlib") } }' app/build.gradle
+            sed -i '/dependencies {/a \    modules { module("org.jetbrains.kotlin:kotlin-stdlib-jdk8") { replacedBy("org.jetbrains.kotlin:kotlin-stdlib") } }' app/build.gradle
+          fi
+
+      - name: Build Android APK (Debug)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: My-App-Build-${{ github.run_number }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
+
+      # رفع ملفات الويب كـ Artifact للتحميل اليدوي
+      - name: Upload Web PWA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: My-Web-PWA-Build-${{ github.run_number }}
+          path: dist/
+          retention-days: 7
+
+      # [إضافة احترافية] تجهيز ملفات الويب ليتم استضافتها كموقع حقيقي
+      - name: Upload Artifact for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/ # تأكد أن مجلد البناء الخاص بك هو dist (أو غيّره إلى build إذا كان مشروعك React مثلاً)
+
+  # [إضافة احترافية] مهمة جديدة لنشر الموقع على الإنترنت مجاناً عبر GitHub Pages
+  deploy-web:
+    name: Deploy Website to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
