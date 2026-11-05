@@ -1,0 +1,14 @@
+{
+	"appId": "com.bumastore.app",
+	"appName": "بومة ستور",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https",
+		"allowNavigation": [
+			"*"
+		]
+	},
+	"android": {
+		"allowMixedContent": true
+	}
+}

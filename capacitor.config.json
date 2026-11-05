@@ -1,0 +1,12 @@
+{
+  "appId": "com.bumastore.app",
+  "appName": "نيو فون",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": ["*"]
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

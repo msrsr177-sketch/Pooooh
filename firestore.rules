@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Global Safety Net - catch-all default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // 2. Users Collection & Subcollections
+    match /users/{userId} {
+      // Only the logged-in owner can read/write their own profile
+      allow read, write: if isOwner(userId);
+
+      // Orders Subcollection for this user
+      match /orders/{orderId} {
+        // Only the logged-in owner can read/write their own orders
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // 3. Centralized Orders Collection
+    match /orders/{orderId} {
+      // Allow any logged-in user to create an order
+      allow create: if isSignedIn();
+      // Allow the user who placed the order or the store admin to read it
+      allow read: if isSignedIn() && (
+        resource.data.userId == request.auth.uid || 
+        request.auth.token.email in ["hmdhadi07@gmail.com", "bomastoore@gmail.com"]
+      );
+      // Only the store admin can update or delete orders
+      allow write: if isSignedIn() && (request.auth.token.email in ["hmdhadi07@gmail.com", "bomastoore@gmail.com"]);
+    }
+
+    // 4. Globals Store Configuration (Dynamic shop data)
+    match /globals/store {
+      allow read: if true;
+      allow write: if request.auth != null && (request.auth.token.email in ["hmdhadi07@gmail.com", "bomastoore@gmail.com"]);
+    }
+  }
+}

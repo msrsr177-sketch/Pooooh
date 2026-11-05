@@ -1,0 +1,6 @@
+{
+  "name": "Buma Store",
+  "description": "نيو فون - متجر الخدمات الإلكترونية المتكامل لشحن الألعاب، العملات الرقمية، الحسابات والملحقات",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,255 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --theme-primary: #be123c; /* Rich Burgundy Crimson */
+  --theme-primary-hover: #e11d48;
+  --theme-accent: #f59e0b; /* Golden Amber Accent */
+  --theme-maroon: #4a0917; /* Deep Maroon Wine */
+  --theme-burgundy: #800020; /* Royal Burgundy */
+  --theme-dark: #120206; /* Dark Maroon Base */
+  --theme-dark-surface: rgba(65, 10, 24, 0.45); /* Burgundy glassmorphic surface */
+  --theme-border: rgba(244, 63, 94, 0.16); /* Warm burgundy border */
+}
+
+@theme {
+  --font-sans: "Cairo", ui-sans-serif, system-ui, sans-serif;
+  --color-primary: var(--theme-primary);
+  --color-primary-hover: var(--theme-primary-hover);
+  --color-secondary: var(--theme-accent);
+  --color-dark: var(--theme-dark);
+  --color-maroon: var(--theme-maroon);
+  --color-burgundy: var(--theme-burgundy);
+  --breakpoint-xs: 400px;
+}
+
+@keyframes slideInRtl {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-slide-in-rtl {
+  animation: slideInRtl 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-zoom-in {
+  animation: zoomIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.15s ease-out forwards;
+}
+
+@keyframes subcategoryFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 500px;
+  }
+}
+
+.animate-fadeIn {
+  animation: subcategoryFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  overflow: hidden;
+}
+
+@keyframes scanline {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.animate-scanline {
+  animation: scanline 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Glassmorphism Classes built on Burgundy and Maroon Theme Variables */
+.glass-panel {
+  background: var(--theme-dark-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--theme-border);
+}
+
+.glass-panel-hover {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-panel-hover:hover {
+  background: rgba(85, 12, 32, 0.65);
+  border-color: rgba(244, 63, 94, 0.35);
+  box-shadow: 0 10px 30px -10px rgba(65, 10, 24, 0.6), 0 0 20px -2px rgba(225, 29, 72, 0.25);
+  transform: translateY(-2px);
+}
+
+.glass-card-dark {
+  background: rgba(30, 4, 11, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(244, 63, 94, 0.12);
+}
+
+.glass-btn-primary {
+  background: linear-gradient(135deg, #e11d48 0%, #be123c 50%, #881337 100%);
+  box-shadow: 0 4px 14px 0 rgba(225, 29, 72, 0.35);
+  transition: all 0.25s ease;
+}
+
+.glass-btn-primary:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 6px 20px 0 rgba(225, 29, 72, 0.5);
+}
+
+body {
+  font-family: var(--font-sans);
+  background: radial-gradient(circle at 50% -10%, #5e0e22 0%, #300611 38%, #140206 75%, #080103 100%) no-repeat fixed;
+  color: #f8fafc;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ========================================================
+   THEME STYLES & CONTRAST CALIBRATION FOR LOW-LIGHT EYE COMFORT
+   ======================================================== */
+
+/* Eye-Comfort Dark Mode (الوضع الليلي المريح للعين) */
+html[data-theme="dark-comfort"] body,
+body.theme-dark-comfort {
+  background: radial-gradient(circle at 50% -10%, #171c30 0%, #0e1220 38%, #080a12 75%, #04050a 100%) no-repeat fixed !important;
+  color: #f1f5f9;
+}
+
+html[data-theme="dark-comfort"] {
+  --theme-dark-surface: rgba(18, 23, 38, 0.75);
+  --theme-border: rgba(255, 255, 255, 0.09);
+}
+
+html[data-theme="dark-comfort"] header {
+  background-color: rgba(11, 14, 25, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.5) !important;
+}
+
+html[data-theme="dark-comfort"] footer {
+  background-color: rgba(7, 9, 16, 0.98) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="dark-comfort"] #newphone-sidebar-drawer {
+  background-color: rgba(12, 15, 26, 0.98) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* AMOLED Ultra Dark Mode (سواد حالك 100% لتوفير الطاقة وغرف النوم المعتمة) */
+html[data-theme="dark-amoled"] body,
+body.theme-dark-amoled {
+  background: #000000 no-repeat fixed !important;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark-amoled"] {
+  --theme-dark-surface: rgba(12, 14, 20, 0.9);
+  --theme-border: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark-amoled"] header {
+  background-color: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8) !important;
+}
+
+html[data-theme="dark-amoled"] footer {
+  background-color: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-theme="dark-amoled"] #newphone-sidebar-drawer {
+  background-color: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Classic Burgundy Theme */
+html[data-theme="classic"] body,
+body.theme-classic {
+  background: radial-gradient(circle at 50% -10%, #5e0e22 0%, #300611 38%, #140206 75%, #080103 100%) no-repeat fixed !important;
+  color: #fff1f2;
+}
+
+/* Contrast Calibration */
+html[data-contrast="soft"] {
+  filter: contrast(0.92) brightness(0.97);
+}
+
+html[data-contrast="high"] {
+  filter: contrast(1.08) brightness(1.02);
+}
+
+html[data-contrast="high"] p,
+html[data-contrast="high"] span {
+  font-weight: 500;
+}
+
+/* Eye-Comfort Warm Blue-Light Filter */
+html[data-warmth="true"],
+html.warm-comfort {
+  filter: sepia(0.12) hue-rotate(-5deg) brightness(0.96);
+}
+
+/* Smooth transition when switching themes */
+body, header, footer, #newphone-sidebar-drawer, .glass-panel {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+}
+
+/* Hardware accelerated transition layer performance optimization */
+.will-change-transform {
+  will-change: transform;
+}
+.will-change-opacity {
+  will-change: opacity;
+}
+
+
+
