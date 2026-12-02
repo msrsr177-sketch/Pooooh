@@ -1,16 +1,15 @@
 name: Build APK & Professional Web PWA
+
 on:
   push:
     branches: [ main ]
   workflow_dispatch: 
 
-# إعطاء الصلاحيات اللازمة لنشر موقع الويب على GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# منع التداخل إذا تم عمل أكثر من Push في نفس الوقت
 concurrency:
   group: "build-and-deploy"
   cancel-in-progress: true
@@ -28,13 +27,35 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm' # [إضافة احترافية] تسريع البناء عبر حفظ تخزين الحزم (Caching)
+          cache: 'npm'
 
       - name: Install Web Dependencies
-        # [إضافة احترافية] استخدام npm ci بدلاً من npm install لضمان تطابق النسخ وتجنب الأخطاء
         run: |
           npm ci
           npm run build --if-present
+
+      - name: Ensure PWA Manifest & Service Worker
+        run: |
+          mkdir -p dist
+          if [ ! -f "dist/manifest.json" ] && [ ! -f "dist/manifest.webmanifest" ]; then
+            cat << 'EOF' > dist/manifest.json
+          {
+            "name": "مكتب نيو فون",
+            "short_name": "نيو فون",
+            "start_url": "./",
+            "display": "standalone",
+            "background_color": "#0f172a",
+            "theme_color": "#eab308",
+            "icons": [
+              {
+                "src": "favicon.ico",
+                "sizes": "192x192",
+                "type": "image/png"
+              }
+            ]
+          }
+          EOF
+          fi
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -50,7 +71,7 @@ jobs:
             npx cap add android
           fi
           
-          npx @capacitor/assets generate --android --assetPath assets
+          npx @capacitor/assets generate --android --assetPath assets || true
           npx cap sync android
 
       - name: Fix Android Build Issues (Magic Fixes)
@@ -78,7 +99,6 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
 
-      # رفع ملفات الويب كـ Artifact للتحميل اليدوي
       - name: Upload Web PWA Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -86,13 +106,16 @@ jobs:
           path: dist/
           retention-days: 7
 
-      # [إضافة احترافية] تجهيز ملفات الويب ليتم استضافتها كموقع حقيقي
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
       - name: Upload Artifact for GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/ # تأكد أن مجلد البناء الخاص بك هو dist (أو غيّره إلى build إذا كان مشروعك React مثلاً)
+          path: dist/
 
-  # [إضافة احترافية] مهمة جديدة لنشر الموقع على الإنترنت مجاناً عبر GitHub Pages
   deploy-web:
     name: Deploy Website to GitHub Pages
     needs: build
