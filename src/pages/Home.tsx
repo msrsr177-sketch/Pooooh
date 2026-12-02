@@ -217,11 +217,6 @@ export const Home: React.FC = React.memo(() => {
   const handleRequestNotifPermission = async () => {
     if (typeof window === 'undefined') return;
 
-    if (isInIframe) {
-      setShowNotifGuidanceModal(true);
-      return;
-    }
-
     // Direct redirection logic if on APK platform
     if (isNativePlatform()) {
       const currentPerm = await getNotificationPermission();
@@ -259,7 +254,7 @@ export const Home: React.FC = React.memo(() => {
       return;
     }
 
-    // Fallback for standard browsers
+    // Standard browsers: request permission + extract & store FCM token
     try {
       const res = await nativeRequestNotif();
       setNotifPermission(res);
@@ -267,7 +262,6 @@ export const Home: React.FC = React.memo(() => {
         setShowNotifBanner(false);
         showLocalNotification("📱 نيو فون - تم التفعيل!", "تهانينا! الإشعارات نشطة الآن لاستقبال العروض والشحنات في ثوانٍ معدودة. 🎉");
       } else {
-        // If denied or cancelled, trigger the visual guidance steps modal directly
         setShowNotifGuidanceModal(true);
       }
     } catch (err) {

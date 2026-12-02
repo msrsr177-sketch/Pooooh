@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { activateFcmPushNotifications } from './fcmService';
 
 /**
  * Check if the application is running as a native app (Capacitor Android/iOS)
@@ -37,9 +38,9 @@ export const getNotificationPermission = async (): Promise<'granted' | 'denied' 
 };
 
 /**
- * Requests notification permission from the system.
+ * Requests notification permission from the system and activates FCM Push Token on web.
  * On Native (Capacitor), this triggers the native Android system prompt.
- * On Web, this triggers the web standard notification request.
+ * On Web, this triggers Notification.requestPermission() + getToken() and saves to Firestore fcm_tokens.
  */
 export const requestNotificationPermission = async (): Promise<'granted' | 'denied' | 'default'> => {
   if (typeof window === 'undefined') return 'default';
@@ -57,11 +58,14 @@ export const requestNotificationPermission = async (): Promise<'granted' | 'deni
     }
   }
 
-  // Web Browser Fallback
+  // Web Browser: Request Permission + Extract & Store FCM Token
   if ('Notification' in window) {
     try {
-      const result = await window.Notification.requestPermission();
-      return result;
+      const { status } = await activateFcmPushNotifications();
+      if (status === 'granted' || status === 'denied' || status === 'default') {
+        return status;
+      }
+      return 'default';
     } catch (err) {
       console.warn('Web notification permission request failed:', err);
       return 'default';
