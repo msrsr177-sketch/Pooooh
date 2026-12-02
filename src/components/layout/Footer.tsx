@@ -7,7 +7,7 @@ import React from 'react';
 import { Mail, Phone, MapPin, Sparkles, Heart } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 
-export const Footer: React.FC = () => {
+export const Footer: React.FC = React.memo(() => {
   const { navigateTo, footerConfig } = useStore();
 
   // Clean and sanitize any legacy Firestore or localStorage data
@@ -56,17 +56,17 @@ export const Footer: React.FC = () => {
     : footerConfig.address;
 
   return (
-    <footer className="bg-[#180208]/95 backdrop-blur-xl border-t border-rose-900/30 text-rose-100/80 pt-12 pb-6 text-right">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="bg-[#180208]/95 backdrop-blur-sm border-t border-rose-900/30 text-rose-100/80 pt-7 pb-4 text-right">
+      <div className="max-w-6xl mx-auto px-3 sm:px-5 lg:px-6">
         
         {/* Main grid columns */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8 pb-8 border-b border-rose-900/20">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-5 pb-5 border-b border-rose-900/20">
           {/* Quick links Col */}
           <div>
-            <h4 className="font-bold text-white text-sm mb-4 border-r-2 border-rose-500 pr-2">
+            <h4 className="font-bold text-white text-xs sm:text-sm mb-2.5 border-r-2 border-rose-500 pr-2">
               {footerConfig.quickLinksTitle || 'الروابط السريعة'}
             </h4>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-1.5 text-[11px] sm:text-xs">
               <li>
                 <button onClick={() => navigateTo('home')} className="hover:text-amber-400 font-medium transition-colors">
                   {footerConfig.quickLinksText1 || 'الصفحة الرئيسية'}
@@ -107,10 +107,10 @@ export const Footer: React.FC = () => {
 
           {/* Services Col */}
           <div>
-            <h4 className="font-bold text-white text-sm mb-4 border-r-2 border-rose-500 pr-2">
+            <h4 className="font-bold text-white text-xs sm:text-sm mb-2.5 border-r-2 border-rose-500 pr-2">
               {cleanServicesTitle}
             </h4>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-1.5 text-[11px] sm:text-xs">
               <li>
                 <button onClick={() => navigateTo('category', 'phone_maintenance')} className="hover:text-amber-400 font-medium transition-colors">
                   {cleanServicesText1}
@@ -135,23 +135,23 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Contact details */}
-          <div className="space-y-3 text-xs text-rose-200/70">
-            <h4 className="font-bold text-white text-sm mb-4 border-r-2 border-rose-500 pr-2">خدمة العملاء والدعم</h4>
+          <div className="space-y-2 text-[11px] sm:text-xs text-rose-200/70">
+            <h4 className="font-bold text-white text-xs sm:text-sm mb-2.5 border-r-2 border-rose-500 pr-2">خدمة العملاء والدعم</h4>
             <div className="flex items-center gap-2">
-              <Phone size={14} className="text-rose-400" />
+              <Phone size={13} className="text-rose-400" />
               <span>{cleanPhone}</span>
             </div>
             <div className="flex items-center gap-2">
-              <Mail size={14} className="text-rose-400" />
+              <Mail size={13} className="text-rose-400" />
               <span>{cleanEmail}</span>
             </div>
             <div className="flex items-center gap-2">
-              <MapPin size={14} className="text-rose-400" />
+              <MapPin size={13} className="text-rose-400" />
               <span>{cleanAddress}</span>
             </div>
-            <div className="pt-2">
-              <p className="font-bold text-white text-[11px] mb-1.5">نقبل وسائل الدفع المحلية الكبرى:</p>
-              <div className="flex flex-wrap gap-1.5">
+            <div className="pt-1.5">
+              <p className="font-bold text-white text-[10px] sm:text-[11px] mb-1">نقبل وسائل الدفع المحلية الكبرى:</p>
+              <div className="flex flex-wrap gap-1">
                 <span className="px-1.5 py-0.5 bg-rose-950/60 text-[9px] text-amber-400 rounded font-semibold border border-rose-500/20">زين كاش (ZainCash)</span>
                 <span className="px-1.5 py-0.5 bg-rose-950/60 text-[9px] text-teal-400 rounded font-semibold border border-rose-500/20">آسيا حوالة</span>
                 <span className="px-1.5 py-0.5 bg-rose-950/60 text-[9px] text-rose-300 rounded font-semibold border border-rose-500/20">كي كارد Qi</span>
@@ -163,11 +163,11 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Copy terms */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-rose-300/60 text-xs text-center border-t border-rose-900/30 pt-6">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 text-rose-300/60 text-[11px] text-center border-t border-rose-900/30 pt-4">
           <p>{cleanCopyright}</p>
           <div className="flex items-center gap-1.5 justify-center">
             <span>صُنع بحب بواسطة</span>
-            <Heart size={13} className="text-rose-500 fill-rose-500" />
+            <Heart size={12} className="text-rose-500 fill-rose-500" />
             <span className="text-amber-400 font-bold">{cleanSignature}</span>
           </div>
         </div>
@@ -175,4 +175,4 @@ export const Footer: React.FC = () => {
       </div>
     </footer>
   );
-};
+});

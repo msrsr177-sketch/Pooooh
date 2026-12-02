@@ -138,55 +138,57 @@ export const Dialog: React.FC<DialogProps> = ({ product, onClose }) => {
   };
 
   return (
-    <div id="buma-dialog-root" className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div id="buma-dialog-root" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       {/* Dark overlay backdrop */}
       <div
-        className="fixed inset-0 bg-slate-990/60 backdrop-blur-md transition-opacity"
+        className="fixed inset-0 bg-slate-990/65 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
       {/* Main dialog card body */}
       <div 
         id="buma-dialog-card"
-        className="relative bg-[#0b102b]/95 w-full max-w-md rounded-3xl border border-white/10 shadow-2xl flex flex-col max-h-[85vh] overflow-y-auto animate-zoom-in text-right text-white"
+        className="relative bg-[#0b102b]/95 w-full max-w-sm sm:max-w-md rounded-2xl sm:rounded-3xl border border-white/10 shadow-2xl flex flex-col max-h-[88vh] overflow-y-auto animate-zoom-in text-right text-white"
         dir="rtl"
       >
         {/* Header toolbar */}
-        <div className="flex items-center justify-between p-5 border-b border-white/10 sticky top-0 bg-[#0b102b] z-10">
+        <div className="flex items-center justify-between p-3.5 sm:p-4 border-b border-white/10 sticky top-0 bg-[#0b102b] z-10">
           <div className="flex items-center gap-2">
-            <span className="text-amber-400 font-extrabold text-base">📱 تفاصيل وتعبئة باقة الشحن</span>
+            <span className="text-amber-400 font-extrabold text-sm sm:text-base">📱 تفاصيل وتعبئة باقة الشحن</span>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+            className="p-1 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
           >
-            <X size={18} />
+            <X size={17} />
           </button>
         </div>
 
         {/* Product Showcase section */}
-        <div className="p-6 space-y-6 flex-1">
-          <div className="flex flex-col items-center gap-4 p-4 bg-white/5 rounded-2xl border border-white/5">
+        <div className="p-4 sm:p-5 space-y-4 flex-1">
+          <div className="flex flex-col items-center gap-2.5 p-3 sm:p-3.5 bg-white/5 rounded-2xl border border-white/5">
             <img
               src={product.image}
               alt={product.name}
-              className="w-24 h-24 object-cover rounded-2xl shadow-lg border border-white/10"
+              loading="lazy"
+              decoding="async"
+              className="w-18 h-18 sm:w-20 sm:h-20 object-cover rounded-xl shadow-lg border border-white/10"
               referrerPolicy="no-referrer"
             />
-            <div className="text-center space-y-1.5 w-full">
-              <span className="inline-block text-[10px] bg-amber-400/10 text-amber-500 px-2.5 py-0.5 rounded font-black">
+            <div className="text-center space-y-1 w-full">
+              <span className="inline-block text-[9px] sm:text-[10px] bg-amber-400/10 text-amber-500 px-2 py-0.5 rounded font-black">
                 {product.subcategory ? `قسم ${product.subcategory.toUpperCase().replace('_', ' ')}` : 'خدمة معتمدة للشحن الفوري'}
               </span>
-              <h4 className="font-extrabold text-white text-base leading-snug">
+              <h4 className="font-extrabold text-white text-sm sm:text-base leading-snug">
                 {product.name}
               </h4>
               <div className="flex items-center justify-center gap-2 pt-0.5 flex-wrap">
                 {product.originalPrice && product.originalPrice > product.price && (
-                  <span className="text-slate-400 line-through text-xs sm:text-sm font-bold">
+                  <span className="text-slate-400 line-through text-xs font-bold">
                     {product.originalPrice.toLocaleString()} {product.currency}
                   </span>
                 )}
-                <span className="text-rose-400 font-black text-lg sm:text-xl">
+                <span className="text-rose-400 font-black text-base sm:text-lg">
                   {product.price.toLocaleString()} {product.currency}
                 </span>
                 {(product.discountBadge || product.discountPercent) && (
@@ -199,9 +201,9 @@ export const Dialog: React.FC<DialogProps> = ({ product, onClose }) => {
           </div>
 
           {/* Description */}
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <span className="text-[11px] font-black text-slate-400 block">شرح وتفاصيل الباقة:</span>
-            <p className="text-xs text-slate-300 leading-relaxed bg-[#05081b] p-4 rounded-xl border-r-4 border-amber-500 max-h-[140px] overflow-y-auto font-medium">
+            <p className="text-xs text-slate-300 leading-relaxed bg-[#05081b] p-3 rounded-xl border-r-4 border-amber-500 max-h-[120px] overflow-y-auto font-medium">
               {product.description || "وصف باقة نيو فون: شحن تلقائي مباشر فوري للاعبي الشرق الأوسط بدقة فائقة وآمان تام."}
             </p>
           </div>
@@ -226,7 +228,7 @@ export const Dialog: React.FC<DialogProps> = ({ product, onClose }) => {
                         {customFields['card_image'] ? (
                           <div className="flex items-center justify-between p-2 rounded-lg bg-black/40 border border-emerald-500/30">
                             <div className="flex items-center gap-2">
-                              <img src={customFields['card_image']} alt="كارت" className="w-10 h-10 object-cover rounded-md border border-white/10" />
+                              <img src={customFields['card_image']} alt="كارت" loading="lazy" decoding="async" className="w-10 h-10 object-cover rounded-md border border-white/10" />
                               <span className="text-[10px] text-emerald-400 font-bold">تم اختيار صورة الكارت بنجاح ✓</span>
                             </div>
                             <button
@@ -287,21 +289,21 @@ export const Dialog: React.FC<DialogProps> = ({ product, onClose }) => {
           )}
 
           {/* Quantity selector row */}
-          <div className="flex items-center justify-between bg-black/20 p-3 rounded-2xl border border-white/5 mt-4">
+          <div className="flex items-center justify-between bg-black/20 p-2.5 rounded-xl border border-white/5 mt-3">
             <span className="text-[11px] font-bold text-slate-400">حدد الكمية المطلوبة بالطلب:</span>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-black text-xs text-slate-200 transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-black text-xs text-slate-200 transition-colors cursor-pointer"
               >
                 -
               </button>
-              <span className="text-sm font-sans font-black text-white w-4 text-center">{quantity}</span>
+              <span className="text-xs sm:text-sm font-sans font-black text-white w-4 text-center">{quantity}</span>
               <button
                 type="button"
                 onClick={() => setQuantity(quantity + 1)}
-                className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-705 font-black text-xs text-slate-200 transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-705 font-black text-xs text-slate-200 transition-colors cursor-pointer"
               >
                 +
               </button>
@@ -310,7 +312,7 @@ export const Dialog: React.FC<DialogProps> = ({ product, onClose }) => {
 
           {/* Validation Alert Message block */}
           {validationError && (
-            <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-[10px] text-rose-455 font-extrabold flex items-center gap-2 animate-pulse mt-4">
+            <div className="p-2.5 bg-rose-500/10 border border-rose-500/20 rounded-xl text-[10px] text-rose-455 font-extrabold flex items-center gap-2 animate-pulse mt-3">
               <Info size={14} className="shrink-0" />
               <span>{validationError}</span>
             </div>
@@ -318,10 +320,10 @@ export const Dialog: React.FC<DialogProps> = ({ product, onClose }) => {
         </div>
 
         {/* Action Button Footer area */}
-        <div className="p-5 border-t border-white/15 bg-black/35 rounded-b-3xl flex flex-col gap-2">
+        <div className="p-3.5 sm:p-4 border-t border-white/15 bg-black/35 rounded-b-2xl sm:rounded-b-3xl flex flex-col gap-1.5">
           {addedSuccess ? (
-            <div className="w-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-black text-xs py-3 rounded-xl flex items-center justify-center gap-2 animate-bounce">
-              <Check size={16} />
+            <div className="w-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-black text-xs py-2.5 rounded-xl flex items-center justify-center gap-2 animate-bounce">
+              <Check size={15} />
               <span>تمت إضافة الباقة للسلة بأمان! جاري نقلك... 🎉</span>
             </div>
           ) : (
@@ -329,16 +331,16 @@ export const Dialog: React.FC<DialogProps> = ({ product, onClose }) => {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="w-full flex items-center justify-center gap-2 bg-gradient-to-l from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-black text-xs py-3.5 rounded-xl transition-colors cursor-pointer shadow-lg active:scale-[0.98]"
+                className="w-full flex items-center justify-center gap-2 bg-gradient-to-l from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-black text-xs py-2.5 sm:py-3 rounded-xl transition-colors cursor-pointer shadow-lg active:scale-[0.98]"
               >
-                <ShoppingBag size={15} />
+                <ShoppingBag size={14} />
                 <span>أضف إلى سلة المشتريات 🛒 ({ (product.price * quantity).toLocaleString() } د.ع)</span>
               </button>
               
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full text-slate-400 hover:text-white transition-colors text-center text-[11px] font-bold py-1 px-2 cursor-pointer mt-0.5"
+                className="w-full text-slate-400 hover:text-white transition-colors text-center text-[11px] font-bold py-1 px-2 cursor-pointer"
               >
                 الرجوع للفرع
               </button>

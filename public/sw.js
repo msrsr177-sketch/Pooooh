@@ -4,7 +4,7 @@
  */
 
 // Buma Store Background Service Worker for Closed-State Push & Local Polling Notifications
-const FIRESTORE_URL = 'https://firestore.googleapis.com/v1/projects/studio-152290564-65b81/databases/ai-studio-65afde13-90de-4c32-bfd9-b338a54a2901/documents/globals/store';
+const FIRESTORE_URL = 'https://firestore.googleapis.com/v1/projects/studio-152290564-65b81/databases/ai-studio-65afde13-90de-4c32-bfd9-b338a54a6c5d/documents/globals/store';
 let lastSeenNotifIds = [];
 
 // Helper to safely load last seen notification IDs from cache storage/memory

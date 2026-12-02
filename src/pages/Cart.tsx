@@ -49,18 +49,18 @@ export const Cart: React.FC = () => {
 
   if (cart.length === 0) {
     return (
-      <div id="newphone-empty-cart-view" className="py-16 text-center max-w-md mx-auto space-y-4 text-right">
-        <div className="mx-auto w-16 h-16 bg-slate-550/10 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-400">
-          <ShoppingBag size={32} />
+      <div id="newphone-empty-cart-view" className="py-10 text-center max-w-md mx-auto space-y-3 text-right">
+        <div className="mx-auto w-13 h-13 bg-slate-550/10 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-400">
+          <ShoppingBag size={26} />
         </div>
-        <h3 className="font-extrabold text-slate-800 dark:text-slate-200 text-lg text-center">سلة نيو فون فارغة حالياً 📱</h3>
+        <h3 className="font-extrabold text-slate-800 dark:text-slate-200 text-base text-center">سلة نيو فون فارغة حالياً 📱</h3>
         <p className="text-xs text-slate-400 dark:text-slate-550 text-center leading-relaxed">
           تصفح الألعاب والعملات الرقمية الفخمة المتوفرة وضع باقاتك المفضلة لتتمكن من الشحن التلقائي الفوري.
         </p>
-        <div className="flex justify-center pt-2">
+        <div className="flex justify-center pt-1">
           <button
             onClick={() => navigateTo('home')}
-            className="bg-amber-500 hover:bg-amber-600 font-extrabold text-xs px-6 py-3 rounded-xl text-white transition-all cursor-pointer shadow-md"
+            className="h-8 sm:h-9 bg-amber-500 hover:bg-amber-600 font-extrabold text-xs px-4 rounded-xl text-white transition-all cursor-pointer shadow-md flex items-center"
           >
             تصفح الخدمات والألعاب بالرئيسية
           </button>
@@ -70,17 +70,17 @@ export const Cart: React.FC = () => {
   }
 
   return (
-    <div id="buma-cart-checkout-view" className="grid grid-cols-1 lg:grid-cols-12 gap-8 text-right pb-16">
+    <div id="buma-cart-checkout-view" className="grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-5 text-right pb-6 sm:pb-10">
       
       {/* Title Header full */}
-      <div className="lg:col-span-12 flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-900/40 p-4 rounded-2xl border border-white/5 backdrop-blur-md font-sans">
-        <div className="text-right flex items-center gap-2">
-          <ShoppingBag size={22} className="text-amber-500 shrink-0" />
-          <div>
-            <h2 className="text-base sm:text-lg font-black text-amber-500">
+      <div className="lg:col-span-12 flex flex-row items-center justify-between gap-2 bg-slate-900/50 p-2 sm:p-4 rounded-xl sm:rounded-2xl border border-white/5 backdrop-blur-sm font-sans">
+        <div className="text-right flex items-center gap-2 min-w-0">
+          <ShoppingBag size={17} className="text-amber-500 shrink-0" />
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-black text-amber-500 truncate">
               سلة تسوق الخدمات وضبط الفاتورة
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 line-clamp-1">
               قم بمراجعة الباقات المختارة وأدخل تفاصيل الاتصال لتمرير الطلب أوتوماتيكياً.
             </p>
           </div>
@@ -88,34 +88,36 @@ export const Cart: React.FC = () => {
 
         <button
           onClick={() => navigateTo('home')}
-          className="w-full sm:w-auto px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-white/5 font-extrabold rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
+          className="h-8 sm:h-9 px-2.5 sm:px-3.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-white/5 font-extrabold rounded-xl text-xs flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95 shrink-0"
         >
           <span>الرجوع للرئيسية ⬅️</span>
         </button>
       </div>
 
       {/* RIGHT SIDE: Cart items review list (8/12) */}
-      <div className="lg:col-span-7 space-y-4">
+      <div className="lg:col-span-7 space-y-2 sm:space-y-3">
         {cart.map((item) => {
           const productTotal = item.product.price * item.quantity;
           return (
             <div
               key={item.product.id}
-              className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800/80 shadow-3xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+              className="p-2 sm:p-3.5 bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border border-slate-100 dark:border-slate-800/80 shadow-3xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <img
                   src={item.product.image}
                   alt={item.product.name}
-                  className="w-14 h-14 object-cover rounded-xl shrink-0"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-12 h-12 object-cover rounded-xl shrink-0"
                   referrerPolicy="no-referrer"
                 />
                 
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   <h4 className="font-extrabold text-slate-800 dark:text-slate-150 text-xs">
                     {item.product.name}
                   </h4>
-                  <div className="text-amber-600 dark:text-amber-500 text-xs font-bold leading-none">
+                  <div className="text-amber-600 dark:text-amber-500 text-[11px] font-bold leading-none">
                     {item.product.price.toLocaleString()} د.ع / للباقة
                   </div>
 
@@ -139,7 +141,7 @@ export const Cart: React.FC = () => {
                           return (
                             <div key={key} className="flex items-center gap-2 pt-0.5">
                               <span className="font-bold text-amber-400">{labelText}:</span>
-                              <img src={val} alt="كارت" className="w-8 h-8 rounded object-cover border border-white/10" />
+                              <img src={val} alt="كارت" loading="lazy" decoding="async" className="w-8 h-8 rounded object-cover border border-white/10" />
                               <span className="text-[9px] text-emerald-400 font-bold">تم إرفاق الصورة ✓</span>
                             </div>
                           );
@@ -159,36 +161,36 @@ export const Cart: React.FC = () => {
               </div>
 
               {/* Quantity selectors and delete actions */}
-              <div className="flex items-center justify-between w-full sm:w-auto gap-4 pt-3 sm:pt-0 border-t sm:border-none border-slate-50">
+              <div className="flex items-center justify-between w-full sm:w-auto gap-3 pt-2 sm:pt-0 border-t sm:border-none border-slate-50">
                 <div className="flex items-center border border-slate-200 dark:border-slate-705 rounded-xl bg-slate-50 dark:bg-slate-800">
                   <button
                     onClick={() => updateCartQuantity(item.product.id, item.quantity - 1)}
-                    className="px-2.5 py-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+                    className="px-2 py-0.5 text-slate-500 hover:text-slate-800 cursor-pointer"
                   >
                     -
                   </button>
-                  <span className="px-3 py-1 text-xs font-bold text-slate-800 dark:text-slate-150 w-8 text-center select-none">
+                  <span className="px-2.5 py-0.5 text-xs font-bold text-slate-800 dark:text-slate-150 w-7 text-center select-none">
                     {item.quantity}
                   </span>
                   <button
                     onClick={() => updateCartQuantity(item.product.id, item.quantity + 1)}
-                    className="px-2.5 py-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+                    className="px-2 py-0.5 text-slate-500 hover:text-slate-800 cursor-pointer"
                   >
                     +
                   </button>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
                   <span className="text-xs font-black text-slate-800 dark:text-slate-150">
                     {productTotal.toLocaleString()} د.ع
                   </span>
                   
                   <button
                     onClick={() => setDeleteConfirmProductId(item.product.id)}
-                    className="p-2 bg-rose-500/5 hover:bg-rose-500/10 text-rose-500 rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 bg-rose-500/5 hover:bg-rose-500/10 text-rose-500 rounded-lg transition-colors cursor-pointer"
                     title="حذف من السلة"
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={14} />
                   </button>
                 </div>
               </div>
@@ -197,9 +199,9 @@ export const Cart: React.FC = () => {
           );
         })}
 
-        <div className="flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-800/20 rounded-2xl border border-slate-100 dark:border-slate-800">
+        <div className="flex justify-between items-center p-2 sm:p-3.5 bg-slate-50 dark:bg-slate-800/20 rounded-xl sm:rounded-2xl border border-slate-100 dark:border-slate-800">
           <span className="text-xs font-bold text-slate-500 dark:text-slate-400">إجمالي كميات سلة نيو فون:</span>
-          <span className="text-base font-black text-amber-600 dark:text-amber-500">
+          <span className="text-sm sm:text-base font-black text-amber-600 dark:text-amber-500">
             {totalPrice.toLocaleString()} د.ع
           </span>
         </div>
@@ -207,13 +209,13 @@ export const Cart: React.FC = () => {
 
       {/* LEFT SIDE: Contact billing form (4/12 or 5/12 grid) */}
       <div className="lg:col-span-5">
-        <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl p-6 shadow-md space-y-5">
-          <div className="flex items-center gap-1.5 pb-3 border-b border-slate-150 dark:border-slate-800">
-            <CheckCircle2 size={16} className="text-teal-500" />
+        <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl sm:rounded-3xl p-2 sm:p-5 shadow-md space-y-2.5 sm:space-y-3.5">
+          <div className="flex items-center gap-1.5 pb-2 border-b border-slate-150 dark:border-slate-800">
+            <CheckCircle2 size={15} className="text-teal-500" />
             <h3 className="font-extrabold text-xs text-slate-800 dark:text-slate-150">بيانات استلام الفاتورة</h3>
           </div>
 
-          <form onSubmit={handleSubmitCheckout} className="space-y-4">
+          <form onSubmit={handleSubmitCheckout} className="space-y-2 sm:space-y-3">
             
             {/* Full Name */}
             <div className="space-y-1">
@@ -290,9 +292,9 @@ export const Cart: React.FC = () => {
             {/* Submit btn */}
             <button
               type="submit"
-              className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-3 rounded-xl text-xs transition-all shadow-md shadow-amber-500/10 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full h-8 sm:h-10 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs transition-all shadow-md shadow-amber-500/10 flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Send size={15} />
+              <Send size={13} />
               <span>إتمام الطلب وتوليد الفاتورة ✨</span>
             </button>
 
@@ -302,7 +304,7 @@ export const Cart: React.FC = () => {
 
       {/* CONFIRM DELETE MODAL */}
       {deleteConfirmProductId && productToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3.5 animate-fade-in">
           {/* Backdrop blur element */}
           <div 
             className="absolute inset-0 bg-slate-950/65 backdrop-blur-xs transition-opacity duration-300"
@@ -310,7 +312,7 @@ export const Cart: React.FC = () => {
           />
           
           {/* Main Modal Box card */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-3xl p-6 max-w-sm w-full shadow-2xl relative z-10 text-right space-y-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 max-w-sm w-full shadow-2xl relative z-10 text-right space-y-3 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center gap-2 justify-end text-rose-500">
               <span className="text-xs bg-rose-500/10 px-2.5 py-1 rounded-xl border border-rose-500/20 font-extrabold flex items-center gap-1.5">
                 تأكيد حذف المنتج ⚠️

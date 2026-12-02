@@ -128,7 +128,7 @@ export const NotificationsBell: React.FC = () => {
       {/* TRIGGER BELL BUTTON */}
       <button
         onClick={handleToggle}
-        className={`p-2.5 rounded-xl transition-all relative cursor-pointer ${
+        className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors relative cursor-pointer ${
           isOpen
             ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
             : 'text-slate-300 hover:bg-white/8 hover:text-white'
@@ -136,10 +136,10 @@ export const NotificationsBell: React.FC = () => {
         title="الخصومات والإشعارات"
         aria-label="عرض شعارات الخصومات والعروض الفعالة"
       >
-        <Bell size={20} className={unreadCount > 0 ? 'animate-bounce' : ''} />
+        <Bell size={16} className={unreadCount > 0 ? 'animate-bounce' : ''} />
         
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -left-1 bg-rose-500 text-white text-[9px] font-black h-4.5 w-4.5 rounded-full flex items-center justify-center border border-[#09102c] shadow animate-pulse">
+          <span className="absolute -top-0.5 -left-0.5 bg-rose-500 text-white text-[9px] font-black h-4 w-4 rounded-full flex items-center justify-center border border-[#09102c] shadow">
             {unreadCount}
           </span>
         )}
@@ -156,7 +156,7 @@ export const NotificationsBell: React.FC = () => {
       {/* DROPDOWN BOX */}
       {isOpen && (
         <div 
-          className="fixed inset-x-4 top-[74px] mx-auto max-w-[360px] xs:max-w-sm sm:max-w-md md:absolute md:inset-auto md:left-0 md:mt-3 md:w-[410px] rounded-2xl md:rounded-3xl bg-[#09102c]/98 border border-white/10 shadow-2xl backdrop-blur-2xl overflow-hidden z-20 text-right animate-fade-in flex flex-col"
+          className="fixed inset-x-3 top-[52px] mx-auto max-w-[360px] xs:max-w-sm sm:max-w-md md:absolute md:inset-auto md:left-0 md:mt-3 md:w-[410px] rounded-2xl md:rounded-3xl bg-[#09102c]/98 border border-white/10 shadow-2xl backdrop-blur-md overflow-hidden z-20 text-right animate-fade-in flex flex-col"
           style={{ right: 'auto' }}
         >
           {/* Header */}

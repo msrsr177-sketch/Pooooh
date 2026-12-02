@@ -3,26 +3,29 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Search, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { Product } from '../../types';
 
-export const Combobox: React.FC = () => {
+export const Combobox: React.FC = React.memo(() => {
   const { navigateTo, setActiveProductDetail, products } = useStore();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   // Filter products based on search query
-  const filteredProducts = query === ''
-    ? []
-    : products.filter((product) => {
-        const titleMatch = product.name.toLowerCase().includes(query.toLowerCase());
-        const descMatch = product.description.toLowerCase().includes(query.toLowerCase());
-        const catMatch = product.category.toLowerCase().includes(query.toLowerCase());
-        return titleMatch || descMatch || catMatch;
-      }).slice(0, 6); // Limit results for a beautiful quick list
+  const filteredProducts = useMemo(() => {
+    if (query === '') return [];
+    const q = query.toLowerCase();
+    return products.filter((product) => {
+      return (
+        product.name.toLowerCase().includes(q) ||
+        product.description.toLowerCase().includes(q) ||
+        product.category.toLowerCase().includes(q)
+      );
+    }).slice(0, 6);
+  }, [products, query]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -51,7 +54,7 @@ export const Combobox: React.FC = () => {
       <div className="relative">
         <input
           type="text"
-          className="w-full bg-[#0a102e]/70 backdrop-blur-md text-white pl-4 pr-10 py-2.5 rounded-full border border-white/10 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-xs outline-none transition-all placeholder:text-slate-400 font-sans text-right"
+          className="w-full bg-[#0a102e]/80 backdrop-blur-sm text-white pl-4 pr-10 py-2.5 rounded-full border border-white/10 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-xs outline-none transition-colors placeholder:text-slate-400 font-sans text-right"
           placeholder="ابحث عن شدات، بطاقات، تطبيقات، ترويج..."
           value={query}
           onChange={(e) => {
@@ -77,7 +80,7 @@ export const Combobox: React.FC = () => {
       </div>
 
       {isOpen && query !== '' && (
-        <div className="absolute z-50 mt-2 w-full bg-[#0d143c]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto min-w-[280px] text-right">
+        <div className="absolute z-50 mt-2 w-full bg-[#0d143c]/95 backdrop-blur-sm border border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto min-w-[280px] text-right">
           {filteredProducts.length === 0 ? (
             <div className="p-4 text-center text-slate-400 text-xs">
               لا توجد نتائج مطابقة لـ "{query}" 🤔
@@ -96,6 +99,8 @@ export const Combobox: React.FC = () => {
                   <img
                     src={product.image}
                     alt={product.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-9 h-9 rounded-lg object-cover bg-slate-900 border border-white/5 shrink-0"
                     referrerPolicy="no-referrer"
                   />
@@ -118,4 +123,4 @@ export const Combobox: React.FC = () => {
       )}
     </div>
   );
-};
+});

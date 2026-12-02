@@ -150,21 +150,21 @@ export const AiMaintenanceModal: React.FC = () => {
         className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in text-right"
         dir="rtl"
       >
-        <motion.div
+          <motion.div
           initial={{ opacity: 0, scale: 0.94, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 20 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="relative w-full max-w-2xl bg-gradient-to-b from-[#22040c] via-[#160207] to-[#0e0104] border border-rose-500/35 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col h-[92vh] sm:h-[84vh] max-h-[780px] overflow-hidden"
+          className="relative w-full max-w-xl bg-gradient-to-b from-[#22040c] via-[#160207] to-[#0e0104] border border-rose-500/35 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col h-[88vh] sm:h-[80vh] max-h-[680px] overflow-hidden"
         >
           {/* Subtle glowing ambient lights */}
-          <div className="absolute top-0 right-10 w-48 h-48 bg-rose-600/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-10 left-10 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-10 w-40 h-40 bg-rose-600/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-10 left-10 w-40 h-40 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
           {/* TOP BAR / HEADER */}
-          <div className="relative z-10 p-3.5 sm:p-4 border-b border-rose-900/40 bg-[#290510]/85 backdrop-blur-md flex items-center justify-between gap-3">
+          <div className="relative z-10 p-3 sm:p-3.5 border-b border-rose-900/40 bg-[#290510]/85 backdrop-blur-md flex items-center justify-between gap-2.5">
             
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <div className="relative">
                 <motion.div
                   animate={{ 
@@ -176,10 +176,10 @@ export const AiMaintenanceModal: React.FC = () => {
                     repeat: Infinity, 
                     ease: "easeInOut" 
                   }}
-                  className="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-600 via-rose-700 to-amber-600 p-0.5 shadow-lg shadow-rose-950/60 flex items-center justify-center"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-rose-600 via-rose-700 to-amber-600 p-0.5 shadow-lg shadow-rose-950/60 flex items-center justify-center"
                 >
-                  <div className="w-full h-full bg-[#1c0309] rounded-[14px] flex items-center justify-center">
-                    <Bot className="w-6 h-6 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]" />
+                  <div className="w-full h-full bg-[#1c0309] rounded-[10px] flex items-center justify-center">
+                    <Bot className="w-5 h-5 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]" />
                   </div>
                 </motion.div>
                 {/* Live pulse dot */}
@@ -247,25 +247,25 @@ export const AiMaintenanceModal: React.FC = () => {
           </div>
 
           {/* MESSAGES SCROLL CONTAINER */}
-          <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3.5 scrollbar-thin relative z-10">
+          <div className="flex-1 overflow-y-auto p-2.5 sm:p-3.5 space-y-3 scrollbar-thin relative z-10">
             {messages.map((m) => (
               <motion.div
                 key={m.id}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2 }}
-                className={`flex gap-2.5 ${m.sender === 'user' ? 'justify-start flex-row-reverse' : 'justify-start'}`}
+                className={`flex gap-2 ${m.sender === 'user' ? 'justify-start flex-row-reverse' : 'justify-start'}`}
               >
                 {/* Avatar */}
                 <div className="shrink-0 mt-1">
                   {m.sender === 'ai' ? (
-                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-600 to-amber-600 p-0.5 shadow-md flex items-center justify-center">
-                      <div className="w-full h-full bg-[#20030a] rounded-[10px] flex items-center justify-center">
-                        <Wrench size={14} className="text-amber-400" />
+                    <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-rose-600 to-amber-600 p-0.5 shadow-md flex items-center justify-center">
+                      <div className="w-full h-full bg-[#20030a] rounded-[8px] flex items-center justify-center">
+                        <Wrench size={13} className="text-amber-400" />
                       </div>
                     </div>
                   ) : (
-                    <div className="w-8 h-8 rounded-xl bg-rose-500/30 border border-rose-500/40 text-rose-200 flex items-center justify-center text-xs font-black">
+                    <div className="w-7 h-7 rounded-xl bg-rose-500/30 border border-rose-500/40 text-rose-200 flex items-center justify-center text-[11px] font-black">
                       أنت
                     </div>
                   )}
@@ -273,7 +273,7 @@ export const AiMaintenanceModal: React.FC = () => {
 
                 {/* Message Bubble */}
                 <div
-                  className={`max-w-[85%] sm:max-w-[78%] rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed whitespace-pre-line shadow-md ${
+                  className={`max-w-[85%] sm:max-w-[78%] rounded-2xl p-2.5 sm:p-3 text-xs leading-relaxed whitespace-pre-line shadow-md ${
                     m.sender === 'user'
                       ? 'bg-gradient-to-l from-rose-600 to-rose-700 text-white rounded-tr-none shadow-rose-950/40 border border-rose-400/30'
                       : 'bg-[#22040e]/95 text-rose-50 rounded-tl-none border border-rose-500/25 shadow-black/40'
@@ -335,7 +335,7 @@ export const AiMaintenanceModal: React.FC = () => {
           </div>
 
           {/* INPUT BAR */}
-          <div className="relative z-10 p-3 sm:p-4 bg-[#23040e] border-t border-rose-500/25">
+          <div className="relative z-10 p-2.5 sm:p-3 bg-[#23040e] border-t border-rose-500/25">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -350,16 +350,16 @@ export const AiMaintenanceModal: React.FC = () => {
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="اكتب استفسارك عن صيانة جهازك هنا (مثلاً: جهازي طاح بالمي أو الشاشة مكسورة)..."
                 disabled={isTyping}
-                className="flex-1 bg-[#150208] text-white placeholder-rose-300/40 text-xs sm:text-sm px-4 py-3 rounded-xl border border-rose-500/30 focus:border-rose-400 focus:outline-none focus:ring-1 focus:ring-rose-400 transition-all font-sans"
+                className="flex-1 bg-[#150208] text-white placeholder-rose-300/40 text-xs px-3 py-2.5 rounded-xl border border-rose-500/30 focus:border-rose-400 focus:outline-none focus:ring-1 focus:ring-rose-400 transition-all font-sans"
               />
 
               <button
                 type="submit"
                 disabled={!inputValue.trim() || isTyping}
-                className="px-4 sm:px-5 py-3 bg-gradient-to-l from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-black rounded-xl shadow-lg shadow-rose-950/50 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0"
+                className="px-3.5 sm:px-4 py-2.5 bg-gradient-to-l from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-black rounded-xl shadow-lg shadow-rose-950/50 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0"
               >
                 <span>إرسال</span>
-                <Send size={15} className="rotate-180" />
+                <Send size={14} className="rotate-180" />
               </button>
             </form>
           </div>

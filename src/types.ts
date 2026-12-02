@@ -191,3 +191,28 @@ export interface UsedWheelCodeItem {
   note?: string;
   isDemo?: boolean;
 }
+
+export interface PersonalOffer {
+  id: string;
+  title: string;
+  description: string;
+  discountText?: string;
+  discountCode?: string;
+  productId?: string;
+  category?: string;
+  expiresAt?: string;
+  createdAt: string;
+  createdBy?: string;
+  isRead?: boolean;
+}
+
+export interface PrivateMessage {
+  id: string;
+  title: string;
+  body: string;
+  senderName: string;
+  tag?: string;
+  isRead: boolean;
+  createdAt: string;
+}
+

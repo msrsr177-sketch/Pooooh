@@ -24,7 +24,7 @@ import {
 import { motion } from 'motion/react';
 import { useStore } from '../../context/StoreContext';
 
-export const BrokenToFixedPhoneWidget: React.FC = () => {
+export const BrokenToFixedPhoneWidget: React.FC = React.memo(() => {
   const { navigateTo, toggleAiChat } = useStore();
   const [stage, setStage] = useState<number>(0); // 0 to 4 (5 stages)
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
@@ -101,40 +101,40 @@ export const BrokenToFixedPhoneWidget: React.FC = () => {
   return (
     <section 
       id="phone-repair-interactive-showcase" 
-      className="relative overflow-hidden rounded-3xl border border-rose-900/30 bg-gradient-to-br from-[#2b0611]/85 via-[#1a030a]/95 to-[#120106]/95 p-6 sm:p-8 md:p-10 shadow-2xl backdrop-blur-2xl"
+      className="relative overflow-hidden rounded-2xl border border-rose-900/30 bg-gradient-to-br from-[#2b0611]/90 via-[#1a030a]/95 to-[#120106]/95 p-4 sm:p-5 md:p-6 shadow-2xl backdrop-blur-sm"
       dir="rtl"
     >
       {/* Decorative ambient radial glows */}
       <div 
-        className="absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl pointer-events-none transition-all duration-700 opacity-60"
+        className="absolute top-0 right-0 w-64 h-64 rounded-full blur-3xl pointer-events-none transition-all duration-700 opacity-60"
         style={{ background: current.glowColor }}
       />
-      <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-rose-950/40 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-10 -left-10 w-52 h-52 bg-rose-950/40 rounded-full blur-3xl pointer-events-none" />
 
       {/* Header Tag and Title */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 relative z-10 border-b border-white/8 pb-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 relative z-10 border-b border-white/8 pb-3">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-950/60 border border-rose-500/25 text-rose-300 text-xs font-black mb-2 shadow-sm">
-            <Wrench size={13} className="text-rose-400" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-950/60 border border-rose-500/25 text-rose-300 text-[11px] font-black mb-1.5 shadow-sm">
+            <Wrench size={12} className="text-rose-400" />
             <span>محاكي صيانة وبرمجة نيو فون المباشر</span>
             <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping" />
           </div>
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white flex items-center gap-2">
+          <h2 className="text-base sm:text-xl md:text-2xl font-black text-white flex items-center gap-2">
             <span>شاهد كيف يتحول هاتفك المكسور إلى جديد كلياً 📱🛠️</span>
           </h2>
-          <p className="text-xs sm:text-sm text-rose-200/80 mt-1 max-w-2xl font-medium leading-relaxed">
+          <p className="text-[11px] sm:text-xs text-rose-200/80 mt-0.5 max-w-2xl font-medium leading-relaxed">
             نوفر في نيو فون أحدث تقنيات الليزر لاستبدال الشاشات وصيانة المذربورد المعقدة، بجانب برمجة السوفتوير وفك الشفرات والعملات الرقمية الفورية.
           </p>
         </div>
 
         {/* Play / Pause / Reset controls */}
-        <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
+        <div className="flex items-center gap-1.5 shrink-0 self-start md:self-center">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
-            className="px-3 py-2 bg-rose-900/30 hover:bg-rose-900/50 border border-rose-500/20 text-rose-200 hover:text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+            className="px-2.5 py-1.5 bg-rose-900/30 hover:bg-rose-900/50 border border-rose-500/20 text-rose-200 hover:text-white rounded-xl text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer"
             title={isPlaying ? 'إيقاف مؤقت' : 'تشغيل العرض التلقائي'}
           >
-            {isPlaying ? <Pause size={14} /> : <Play size={14} />}
+            {isPlaying ? <Pause size={13} /> : <Play size={13} />}
             <span>{isPlaying ? 'إيقاف مؤقت' : 'تشغيل تلقائي'}</span>
           </button>
 
@@ -143,22 +143,22 @@ export const BrokenToFixedPhoneWidget: React.FC = () => {
               setStage(0);
               setIsPlaying(false);
             }}
-            className="p-2 bg-rose-900/30 hover:bg-rose-900/50 border border-rose-500/20 text-rose-200 hover:text-white rounded-xl text-xs transition-all cursor-pointer"
+            className="p-1.5 bg-rose-900/30 hover:bg-rose-900/50 border border-rose-500/20 text-rose-200 hover:text-white rounded-xl text-xs transition-all cursor-pointer"
             title="إعادة المحاكاة من الصفر"
           >
-            <RotateCcw size={14} />
+            <RotateCcw size={13} />
           </button>
         </div>
       </div>
 
       {/* Main Grid: Interactive Phone Model (Left/Center) + Step-by-Step Info & Actions (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center relative z-10">
 
         {/* PHONE VISUAL MODEL (Cols 1-5) */}
         <div className="lg:col-span-5 flex flex-col items-center justify-center">
           
           {/* Outer Phone Shell */}
-          <div className="relative w-[230px] sm:w-[260px] h-[440px] sm:h-[480px] rounded-[44px] p-3 bg-gradient-to-b from-stone-800 via-stone-900 to-stone-950 shadow-[0_20px_50px_rgba(0,0,0,0.8)] border-[3px] border-stone-700/60 select-none">
+          <div className="relative w-[190px] sm:w-[220px] h-[350px] sm:h-[395px] rounded-[36px] p-2.5 bg-gradient-to-b from-stone-800 via-stone-900 to-stone-950 shadow-[0_16px_40px_rgba(0,0,0,0.8)] border-[3px] border-stone-700/60 select-none">
             
             {/* Side hardware buttons */}
             <div className="absolute -left-[5px] top-24 w-[3px] h-9 bg-stone-700 rounded-l" />
@@ -248,7 +248,7 @@ export const BrokenToFixedPhoneWidget: React.FC = () => {
                       repeat: Infinity,
                       ease: "easeInOut"
                     }}
-                    className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-stone-900/90 via-black/80 to-stone-950/95 border-2 border-white/20 flex items-center justify-center backdrop-blur-md overflow-hidden"
+                    className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-stone-900/90 via-black/80 to-stone-950/95 border-2 border-white/20 flex items-center justify-center backdrop-blur-sm overflow-hidden"
                   >
                     {/* Ambient radial reflection inside circle */}
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.15),transparent_70%)] pointer-events-none" />
@@ -306,51 +306,51 @@ export const BrokenToFixedPhoneWidget: React.FC = () => {
         </div>
 
         {/* STEP DESCRIPTION & ACTION CARD (Cols 6-12) */}
-        <div className="lg:col-span-7 space-y-5 text-right">
+        <div className="lg:col-span-7 space-y-3.5 text-right">
           
           {/* Progress Bar Header */}
-          <div className="bg-[#1c040b]/80 p-4 rounded-2xl border border-rose-500/20 space-y-2">
-            <div className="flex items-center justify-between text-xs">
+          <div className="bg-[#1c040b]/80 p-3 sm:p-3.5 rounded-2xl border border-rose-500/20 space-y-1.5">
+            <div className="flex items-center justify-between text-[11px]">
               <span className="text-slate-350 font-bold">مستوى إنجاز الصيانة والبرمجة:</span>
-              <span className={`font-black font-mono text-sm ${current.accentColor}`}>
+              <span className={`font-black font-mono text-xs ${current.accentColor}`}>
                 {current.percentage}%
               </span>
             </div>
             
-            <div className="w-full bg-stone-900 rounded-full h-3 p-0.5 border border-white/5 overflow-hidden">
+            <div className="w-full bg-stone-900 rounded-full h-2.5 p-0.5 border border-white/5 overflow-hidden">
               <div 
                 className="h-full rounded-full bg-gradient-to-l from-rose-500 via-amber-500 to-emerald-400 transition-all duration-700 shadow-lg shadow-rose-500/30"
                 style={{ width: `${current.percentage}%` }}
               />
             </div>
 
-            <p className="text-[11px] text-rose-300 font-bold flex items-center gap-1.5 pt-1">
-              <Sparkles size={12} className="text-amber-400" />
+            <p className="text-[10px] text-rose-300 font-bold flex items-center gap-1 pt-0.5">
+              <Sparkles size={11} className="text-amber-400" />
               <span>{current.statusText}</span>
             </p>
           </div>
 
           {/* Current Step Detailed Card */}
-          <div className="bg-[#1f050d]/90 p-5 sm:p-6 rounded-2xl border border-rose-500/25 space-y-3.5 shadow-xl">
+          <div className="bg-[#1f050d]/90 p-3.5 sm:p-4 rounded-2xl border border-rose-500/25 space-y-2.5 shadow-xl">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <span className={`px-3 py-1 rounded-full text-xs font-black border ${current.badgeColor}`}>
+              <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black border ${current.badgeColor}`}>
                 {current.badge}
               </span>
-              <span className="text-xs font-mono text-stone-400 font-bold">
+              <span className="text-[11px] font-mono text-stone-400 font-bold">
                 المرحلة {stage + 1} من 5
               </span>
             </div>
 
-            <h3 className="text-lg sm:text-xl font-black text-white leading-tight">
+            <h3 className="text-base sm:text-lg font-black text-white leading-tight">
               {current.title}
             </h3>
 
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-semibold">
+            <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed font-semibold">
               {current.description}
             </p>
 
             {/* Stage Selector Buttons Tabs */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-2">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-1">
               {stagesData.map((item, idx) => (
                 <button
                   key={item.step}
@@ -358,7 +358,7 @@ export const BrokenToFixedPhoneWidget: React.FC = () => {
                     setStage(idx);
                     setIsPlaying(false);
                   }}
-                  className={`p-2 rounded-xl text-center text-[10px] font-black transition-all cursor-pointer border ${
+                  className={`p-1.5 rounded-lg text-center text-[10px] font-black transition-all cursor-pointer border ${
                     stage === idx 
                       ? 'bg-rose-600 text-white border-rose-400 shadow-lg shadow-rose-600/30 scale-102' 
                       : 'bg-rose-950/40 text-stone-300 border-white/5 hover:bg-rose-900/40 hover:text-white'
@@ -371,28 +371,28 @@ export const BrokenToFixedPhoneWidget: React.FC = () => {
           </div>
 
           {/* Quick Service Request Buttons */}
-          <div className="pt-2 flex flex-col sm:flex-row gap-3">
+          <div className="pt-1 flex flex-col sm:flex-row gap-2">
             <button
               onClick={() => navigateTo('category', 'phone_maintenance')}
-              className="flex-1 px-5 py-3.5 bg-gradient-to-l from-rose-600 via-rose-700 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-black text-xs sm:text-sm rounded-xl transition-all shadow-xl shadow-rose-900/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+              className="flex-1 px-3.5 py-2.5 bg-gradient-to-l from-rose-600 via-rose-700 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-black text-xs rounded-xl transition-all shadow-xl shadow-rose-900/30 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             >
-              <Wrench size={16} />
+              <Wrench size={14} />
               <span>طلب صيانة وتبديل شاشة 🛠️</span>
-              <ChevronLeft size={16} />
+              <ChevronLeft size={14} />
             </button>
 
             <button
               onClick={() => navigateTo('category', 'phone_software')}
-              className="flex-1 px-5 py-3.5 bg-[#2a0711] hover:bg-[#3d0a18] border border-rose-500/30 text-rose-200 hover:text-white font-black text-xs sm:text-sm rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+              className="flex-1 px-3.5 py-2.5 bg-[#2a0711] hover:bg-[#3d0a18] border border-rose-500/30 text-rose-200 hover:text-white font-black text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             >
-              <Cpu size={16} />
+              <Cpu size={14} />
               <span>طلب برمجة وسوفتوير ⚡</span>
-              <ChevronLeft size={16} />
+              <ChevronLeft size={14} />
             </button>
 
             <button
               onClick={() => navigateTo('category', 'currency')}
-              className="px-4 py-3.5 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-black text-xs sm:text-sm rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              className="px-3.5 py-2.5 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-black text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               title="شحن العملات الرقمية والكريبتو"
             >
               <span>العملات الرقمية 🪙</span>
@@ -404,4 +404,4 @@ export const BrokenToFixedPhoneWidget: React.FC = () => {
       </div>
     </section>
   );
-};
+});

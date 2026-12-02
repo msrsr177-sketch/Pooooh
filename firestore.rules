@@ -16,39 +16,93 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isAdmin() {
+      return isSignedIn() && (request.auth.token.email in ["hmdhadi07@gmail.com", "bomastoore@gmail.com"]);
+    }
+
     function isValidId(id) {
       return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidUserFields(data) {
+      return (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 60))
+        && (!('username' in data) || (data.username is string && data.username.size() <= 60))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 350000));
+    }
+
+    function canUpdateOwnName() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['displayName', 'username', 'lastNameChangeAt', 'lastNameChangeTs'])
+        || (
+          request.resource.data.lastNameChangeTs == request.time
+          && (
+            !('lastNameChangeTs' in resource.data)
+            || resource.data.lastNameChangeTs == null
+            || request.time >= resource.data.lastNameChangeTs + duration.value(30, 'd')
+          )
+        );
+    }
+
     // 2. Users Collection & Subcollections
     match /users/{userId} {
-      // Only the logged-in owner can read/write their own profile
-      allow read, write: if isOwner(userId);
+      // Owner or Admin can read profile; only owner (or admin) can modify
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if (isOwner(userId) || isAdmin()) && isValidUserFields(request.resource.data);
+      allow update: if isAdmin() || (
+        isOwner(userId)
+        && isValidUserFields(request.resource.data)
+        && canUpdateOwnName()
+      );
+      allow delete: if isOwner(userId) || isAdmin();
 
       // Orders Subcollection for this user
       match /orders/{orderId} {
-        // Only the logged-in owner can read/write their own orders
         allow read, write: if isOwner(userId);
+      }
+
+      // Personal Offers Subcollection (strictly visible to this user or admin)
+      match /personal_offers/{offerId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create, delete: if isAdmin();
+        allow update: if isAdmin() || (
+          isOwner(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
+          && request.resource.data.isRead is bool
+        );
+      }
+
+      // Private Messages Subcollection (strictly visible to this user or admin)
+      match /messages/{messageId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create, delete: if isAdmin();
+        allow update: if isAdmin() || (
+          isOwner(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
+          && request.resource.data.isRead is bool
+        );
       }
     }
 
     // 3. Centralized Orders Collection
     match /orders/{orderId} {
-      // Allow any logged-in user to create an order
-      allow create: if isSignedIn();
+      // Allow any logged-in user to create their own order
+      allow create: if isAdmin() || (
+        isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && isValidId(orderId)
+      );
       // Allow the user who placed the order or the store admin to read it
       allow read: if isSignedIn() && (
         resource.data.userId == request.auth.uid || 
-        request.auth.token.email in ["hmdhadi07@gmail.com", "bomastoore@gmail.com"]
+        isAdmin()
       );
       // Only the store admin can update or delete orders
-      allow write: if isSignedIn() && (request.auth.token.email in ["hmdhadi07@gmail.com", "bomastoore@gmail.com"]);
+      allow update, delete: if isAdmin();
     }
 
     // 4. Globals Store Configuration (Dynamic shop data)
     match /globals/store {
       allow read: if true;
-      allow write: if request.auth != null && (request.auth.token.email in ["hmdhadi07@gmail.com", "bomastoore@gmail.com"]);
+      allow write: if isAdmin();
     }
   }
 }

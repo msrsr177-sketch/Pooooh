@@ -7,6 +7,10 @@
       "properties": {
         "uid": { "type": "string" },
         "email": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "lastNameChangeAt": { "type": "string", "format": "date-time" },
         "createdAt": { "type": "string", "format": "date-time" },
         "notificationPermission": { "type": "string" },
         "storagePermission": { "type": "string" },
@@ -29,6 +33,57 @@
         "date": { "type": "string" }
       },
       "required": ["id", "userId", "customerName", "customerPhone", "totalPrice", "status", "date"]
+    },
+    "PersonalOffer": {
+      "title": "PersonalOffer",
+      "description": "Offers targeted exclusively to a specific user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "discountText": { "type": "string", "maxLength": 80 },
+        "discountCode": { "type": "string", "maxLength": 60 },
+        "productId": { "type": "string" },
+        "category": { "type": "string" },
+        "expiresAt": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "isRead": { "type": "boolean" }
+      },
+      "required": ["id", "title", "description", "createdAt"]
+    },
+    "PrivateMessage": {
+      "title": "PrivateMessage",
+      "description": "Private messages addressed exclusively to a specific user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 2000 },
+        "senderName": { "type": "string", "maxLength": 80 },
+        "tag": { "type": "string", "maxLength": 40 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "body", "senderName", "isRead", "createdAt"]
+    },
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Global dynamic store catalog, banners, notifications, categories, investor stores, and lucky wheel settings",
+      "type": "object",
+      "properties": {
+        "products": { "type": "array" },
+        "adBanners": { "type": "array" },
+        "notifications": { "type": "array" },
+        "categoriesOrder": { "type": "array" },
+        "investorStores": { "type": "array" },
+        "wheelSegments": { "type": "array" },
+        "wheelCodes": { "type": "array" },
+        "usedWheelCodes": { "type": "array" },
+        "lastUpdated": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string" }
+      }
     }
   },
   "firestore": {
@@ -39,6 +94,22 @@
     "users/{userId}/orders/{orderId}": {
       "schema": "Order",
       "description": "Subcollection of orders submitted by the user"
+    },
+    "users/{userId}/personal_offers/{offerId}": {
+      "schema": "PersonalOffer",
+      "description": "Subcollection of personal offers available exclusively to this user"
+    },
+    "users/{userId}/messages/{messageId}": {
+      "schema": "PrivateMessage",
+      "description": "Subcollection of private messages delivered exclusively to this user"
+    },
+    "orders/{orderId}": {
+      "schema": "Order",
+      "description": "Centralized customer orders collection"
+    },
+    "globals/store": {
+      "schema": "StoreConfig",
+      "description": "Global store catalog and dynamic configuration document"
     }
   }
 }

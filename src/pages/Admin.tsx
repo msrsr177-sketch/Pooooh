@@ -55,6 +55,7 @@ import { SUBCATEGORIES_LABELS } from '../utils/data';
 import { Order } from '../types';
 import { AdminLuckyWheelManagement } from '../components/admin/AdminLuckyWheelManagement';
 import { AdminAnalyticsTab } from '../components/admin/AdminAnalyticsTab';
+import { AdminUserInboxTab } from '../components/admin/AdminUserInboxTab';
 
 const AdminOrdersFilterAndList: React.FC<{
   orders: Order[];
@@ -184,7 +185,9 @@ const AdminOrdersFilterAndList: React.FC<{
                     <div key={idx} className="flex items-start gap-3 py-2 text-xs first:pt-0 last:pb-0">
                       <img 
                         src={item.product.image} 
-                        alt={item.product.name} 
+                        alt={item.product.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-10 h-10 object-cover rounded-lg flex-shrink-0"
                         referrerPolicy="no-referrer"
                       />
@@ -343,6 +346,7 @@ export const Admin: React.FC = () => {
     | 'stores' 
     | 'banners' 
     | 'notifications' 
+    | 'user_inbox'
     | 'contact'
     | 'footer' 
     | 'reset';
@@ -1579,128 +1583,128 @@ export const Admin: React.FC = () => {
   };
 
   return (
-    <div id="newphone-admin-panel" className="space-y-8 pb-16 text-right">
+    <div id="newphone-admin-panel" className="space-y-4 sm:space-y-5 pb-10 text-right">
       
       {/* Dynamic Toast feedback on mutations */}
       {successToast && (
-        <div className="fixed top-6 left-6 z-50 bg-emerald-500 text-slate-950 font-black px-6 py-4 rounded-2xl shadow-3xl text-sm border border-emerald-400/20 animate-fade-in flex items-center gap-2.5">
-          <Check size={18} className="stroke-[3]" />
+        <div className="fixed top-4 left-4 z-50 bg-emerald-500 text-slate-950 font-black px-4 py-2.5 rounded-xl shadow-3xl text-xs border border-emerald-400/20 animate-fade-in flex items-center gap-2">
+          <Check size={15} className="stroke-[3]" />
           <span>{successToast}</span>
         </div>
       )}
 
       {/* Dynamic Error alert feedback */}
       {errorAlert && (
-        <div className="fixed top-6 left-6 z-50 bg-rose-500 text-white font-semibold px-6 py-4 rounded-2xl shadow-3xl text-sm border border-rose-450/20 animate-fade-in flex items-center justify-between gap-4">
+        <div className="fixed top-4 left-4 z-50 bg-rose-500 text-white font-semibold px-4 py-2.5 rounded-xl shadow-3xl text-xs border border-rose-450/20 animate-fade-in flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <AlertTriangle size={18} />
+            <AlertTriangle size={15} />
             <span>{errorAlert}</span>
           </div>
           <button onClick={() => setErrorAlert(null)} className="p-1 hover:bg-white/10 rounded-lg">
-            <X size={14} />
+            <X size={13} />
           </button>
         </div>
       )}
 
       {/* EXCLUSIVE VIP DASHBOARD HEADER */}
-      <div className="p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-[#1b0612]/95 via-[#10030c]/90 to-[#070105]/95 border border-rose-500/30 shadow-2xl backdrop-blur-2xl space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 border-b border-rose-500/20 pb-6">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/20 to-yellow-500/20 text-amber-300 border border-amber-500/30 text-xs font-black shadow-sm">
-                <Crown size={14} className="text-amber-400 animate-pulse" />
+      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#1b0612]/95 via-[#10030c]/90 to-[#070105]/95 border border-rose-500/30 shadow-2xl backdrop-blur-md space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 border-b border-rose-500/20 pb-4">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500/20 to-yellow-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-black shadow-sm">
+                <Crown size={12} className="text-amber-400 animate-pulse" />
                 <span>المدير العام المعتمد (Admin VIP)</span>
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
+              <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                 <span>متصل ومصرح بالكامل 🟢</span>
               </span>
-              <span className="text-xs font-mono font-black text-amber-300 bg-black/40 px-3 py-1 rounded-xl border border-white/10">
+              <span className="text-[11px] font-mono font-black text-amber-300 bg-black/40 px-2.5 py-0.5 rounded-lg border border-white/10">
                 hmdhadi07@gmail.com
               </span>
             </div>
 
             <div>
-              <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+              <h1 className="text-lg sm:text-2xl font-black text-white flex items-center gap-2">
                 <span>لوحة التحكم والإدارة لـ نيو فون</span>
-                <span className="text-3xl">📱👑</span>
+                <span className="text-xl sm:text-2xl">📱👑</span>
               </h1>
-              <p className="text-xs sm:text-sm text-slate-300 mt-1 font-medium leading-relaxed">
+              <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5 font-medium leading-relaxed">
                 لوحة تحكم حصرية وشاملة: تحليل زوار الموقع، تحديث الأسعار والمنتجات، عجلة الحظ، إدارة الطلبات، وبث الإشعارات
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleDownloadBackup}
-              className="px-4 py-2.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 rounded-xl text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shadow-md shadow-emerald-950/40"
+              className="px-3 py-2 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 rounded-xl text-[11px] font-black flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 shadow-md shadow-emerald-950/40"
             >
-              <Download size={15} />
+              <Download size={13} />
               <span>نسخة احتياطية (JSON) 📥</span>
             </button>
 
             <button
               onClick={() => navigateTo('home')}
-              className="px-5 py-2.5 bg-gradient-to-l from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 rounded-xl text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shadow-lg shadow-amber-500/20 font-sans"
+              className="px-3.5 py-2 bg-gradient-to-l from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 rounded-xl text-[11px] font-black flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 shadow-lg shadow-amber-500/20 font-sans"
             >
-              <ArrowRight size={15} />
+              <ArrowRight size={13} />
               <span>الرجوع للمتجر الرئيس 📱</span>
             </button>
           </div>
         </div>
 
         {/* QUICK STATS CARDS */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+          <div className="p-2.5 sm:p-3 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
             <div>
-              <span className="text-[11px] text-slate-400 block font-bold">إجمالي المنتجات</span>
-              <span className="text-xl sm:text-2xl font-black text-white font-mono">{products.length}</span>
+              <span className="text-[10px] text-slate-400 block font-bold">إجمالي المنتجات</span>
+              <span className="text-lg sm:text-xl font-black text-white font-mono">{products.length}</span>
             </div>
-            <div className="p-2.5 rounded-xl bg-amber-500/15 text-amber-400">
-              <ShoppingBag size={18} />
+            <div className="p-2 rounded-lg bg-amber-500/15 text-amber-400">
+              <ShoppingBag size={15} />
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between">
+          <div className="p-2.5 sm:p-3 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
             <div>
-              <span className="text-[11px] text-slate-400 block font-bold">فواتير وطلبات الزبائن</span>
-              <span className="text-xl sm:text-2xl font-black text-orange-400 font-mono">{orders.length}</span>
+              <span className="text-[10px] text-slate-400 block font-bold">فواتير وطلبات الزبائن</span>
+              <span className="text-lg sm:text-xl font-black text-orange-400 font-mono">{orders.length}</span>
             </div>
-            <div className="p-2.5 rounded-xl bg-orange-500/15 text-orange-400">
-              <FileText size={18} />
+            <div className="p-2 rounded-lg bg-orange-500/15 text-orange-400">
+              <FileText size={15} />
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between">
+          <div className="p-2.5 sm:p-3 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
             <div>
-              <span className="text-[11px] text-slate-400 block font-bold">الأقسام المتاحة</span>
-              <span className="text-xl sm:text-2xl font-black text-purple-400 font-mono">{categoriesOrder.length}</span>
+              <span className="text-[10px] text-slate-400 block font-bold">الأقسام المتاحة</span>
+              <span className="text-lg sm:text-xl font-black text-purple-400 font-mono">{categoriesOrder.length}</span>
             </div>
-            <div className="p-2.5 rounded-xl bg-purple-500/15 text-purple-400">
-              <Layers size={18} />
+            <div className="p-2 rounded-lg bg-purple-500/15 text-purple-400">
+              <Layers size={15} />
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between">
+          <div className="p-2.5 sm:p-3 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
             <div>
-              <span className="text-[11px] text-slate-400 block font-bold">المتاجر الشريكة</span>
-              <span className="text-xl sm:text-2xl font-black text-emerald-400 font-mono">{investorStores.length}</span>
+              <span className="text-[10px] text-slate-400 block font-bold">المتاجر الشريكة</span>
+              <span className="text-lg sm:text-xl font-black text-emerald-400 font-mono">{investorStores.length}</span>
             </div>
-            <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400">
-              <Store size={18} />
+            <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-400">
+              <Store size={15} />
             </div>
           </div>
         </div>
       </div>
 
       {/* FILTER BAR & SEARCH IN ADMIN SECTIONS */}
-      <div className="space-y-4">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="space-y-3">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
           {/* Group Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-thin scrollbar-thumb-rose-500/20">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-rose-500/20">
             {[
-              { id: 'all', label: 'جميع الأقسام (13) 🌟' },
+              { id: 'all', label: 'جميع الأقسام (15) 🌟' },
               { id: 'analytics', label: 'تحليل وإحصائيات 📊' },
               { id: 'catalog', label: 'المنتجات والتسعير 🛍️' },
               { id: 'structure', label: 'الهيكلة والتبويبات 📁' },
@@ -1712,7 +1716,7 @@ export const Admin: React.FC = () => {
               <button
                 key={group.id}
                 onClick={() => setAdminTabGroup(group.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-black whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap transition-all cursor-pointer ${
                   adminTabGroup === group.id
                     ? 'bg-rose-600 text-white shadow-lg shadow-rose-950/60 scale-100'
                     : 'bg-slate-900/60 hover:bg-slate-800/80 text-slate-350 hover:text-white border border-white/5'
@@ -1724,27 +1728,27 @@ export const Admin: React.FC = () => {
           </div>
 
           {/* Search inside sections */}
-          <div className="relative min-w-[240px]">
+          <div className="relative min-w-[220px]">
             <input
               type="text"
               value={adminTabSearch}
               onChange={(e) => setAdminTabSearch(e.target.value)}
               placeholder="بحث سريع في أقسام لوحة الإدارة... 🔍"
-              className="w-full bg-[#16030c]/90 border border-rose-500/30 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-400 outline-none focus:border-amber-400 transition-colors font-medium"
+              className="w-full bg-[#16030c]/90 border border-rose-500/30 rounded-xl px-3 py-1.5 text-[11px] text-white placeholder-slate-400 outline-none focus:border-amber-400 transition-colors font-medium"
             />
             {adminTabSearch && (
               <button
                 onClick={() => setAdminTabSearch('')}
-                className="absolute left-3 top-2.5 text-slate-400 hover:text-white"
+                className="absolute left-2.5 top-2 text-slate-400 hover:text-white"
               >
-                <X size={14} />
+                <X size={13} />
               </button>
             )}
           </div>
         </div>
 
         {/* 13 TAB BUTTONS GRID */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2">
           {[
             {
               id: 'analytics' as AdminTabKey,
@@ -1835,6 +1839,14 @@ export const Admin: React.FC = () => {
               desc: 'بث تنبيهات حية لكافة الزوار'
             },
             {
+              id: 'user_inbox' as AdminTabKey,
+              label: 'عروض ورسائل العملاء 💌',
+              badge: 'مراسلة خاصة',
+              icon: <Mail size={18} className="text-rose-400" />,
+              group: 'marketing',
+              desc: 'إرسال عروض شخصية ورسائل خاصة لكل عضو'
+            },
+            {
               id: 'contact' as AdminTabKey,
               label: 'تواصل معنا 📞',
               badge: 'روابط وبرامج',
@@ -1873,20 +1885,20 @@ export const Admin: React.FC = () => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`p-3 rounded-2xl text-right transition-all cursor-pointer flex flex-col justify-between gap-2.5 relative overflow-hidden border ${
+                  className={`p-2.5 rounded-xl text-right transition-all cursor-pointer flex flex-col justify-between gap-2 relative overflow-hidden border ${
                     isActive
                       ? 'bg-gradient-to-br from-rose-900/60 via-amber-950/40 to-[#1e0413]/90 border-amber-400/80 shadow-xl shadow-rose-950/50 scale-[1.02] ring-1 ring-amber-400/50'
                       : 'bg-[#15040d]/80 hover:bg-[#200615] border-white/10 hover:border-white/20'
                   }`}
                 >
                   {isActive && (
-                    <span className="absolute top-2 left-2 w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                    <span className="absolute top-1.5 left-1.5 w-2 h-2 rounded-full bg-amber-400 animate-ping" />
                   )}
                   <div className="flex items-center justify-between gap-1">
-                    <div className={`p-2 rounded-xl ${isActive ? 'bg-amber-400/20 text-amber-300' : 'bg-white/5 text-slate-300'}`}>
+                    <div className={`p-1.5 rounded-lg ${isActive ? 'bg-amber-400/20 text-amber-300' : 'bg-white/5 text-slate-300'}`}>
                       {tab.icon}
                     </div>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
                       isActive ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30' : 'bg-white/5 text-slate-400'
                     }`}>
                       {tab.badge}
@@ -1894,10 +1906,10 @@ export const Admin: React.FC = () => {
                   </div>
 
                   <div>
-                    <h3 className={`text-xs font-black block ${isActive ? 'text-white' : 'text-slate-200'}`}>
+                    <h3 className={`text-[11px] font-black block ${isActive ? 'text-white' : 'text-slate-200'}`}>
                       {tab.label}
                     </h3>
-                    <p className="text-[10px] text-slate-400 line-clamp-1 mt-0.5 font-medium">
+                    <p className="text-[9px] text-slate-400 line-clamp-1 mt-0.5 font-medium">
                       {tab.desc}
                     </p>
                   </div>
@@ -1908,9 +1920,9 @@ export const Admin: React.FC = () => {
       </div>
 
       {/* ACTIVE TAB HEADER BANNER */}
-      <div className="p-4 rounded-2xl bg-gradient-to-l from-[#1f0513]/90 via-[#14020a]/80 to-[#0e0208]/90 border border-rose-500/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
+      <div className="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-l from-[#1f0513]/90 via-[#14020a]/80 to-[#0e0208]/90 border border-rose-500/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 shadow-lg">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
             {activeTab === 'analytics' && <TrendingUp size={20} />}
             {activeTab === 'products' && <ShoppingBag size={20} />}
             {activeTab === 'discounts' && <Percent size={20} />}
@@ -1922,6 +1934,7 @@ export const Admin: React.FC = () => {
             {activeTab === 'stores' && <Store size={20} />}
             {activeTab === 'banners' && <Tv size={20} />}
             {activeTab === 'notifications' && <Bell size={20} />}
+            {activeTab === 'user_inbox' && <Mail size={20} className="text-rose-400" />}
             {activeTab === 'contact' && <Phone size={20} className="text-teal-400" />}
             {activeTab === 'footer' && <Settings size={20} />}
             {activeTab === 'reset' && <RefreshCw size={20} />}
@@ -1941,6 +1954,7 @@ export const Admin: React.FC = () => {
                 {activeTab === 'stores' && 'إدارة المتاجر الاستثمارية الشريكة 🏪'}
                 {activeTab === 'banners' && 'إدارة بنرات وسلايدر الإعلانات 📺'}
                 {activeTab === 'notifications' && 'إرسال وبث إشعارات حية للعملاء 🔔'}
+                {activeTab === 'user_inbox' && 'إدارة العروض الشخصية ورسائل العملاء الخاصة 💌'}
                 {activeTab === 'contact' && 'إدارة وتعديل قسم تواصل معنا والبرامج والروابط 📞'}
                 {activeTab === 'footer' && 'تذييل المتجر والتوقيع وحقوق الملكية 📝'}
                 {activeTab === 'reset' && 'إعادة ضبط المصنع واستعادة التهيئة الافتراضية 🔄'}
@@ -1958,6 +1972,7 @@ export const Admin: React.FC = () => {
               {activeTab === 'stores' && 'أضف متاجر شريكة جديدة مع بيانات التواصل المباشر عبر واتساب وتليجرام'}
               {activeTab === 'banners' && 'عدل صور سلايدر العروض والإعلانات الترويجية المتحركة في الصفحة الرئيسية'}
               {activeTab === 'notifications' && 'أرسل إشعاراً فورياً يصل لجميع زوار المتجر مع رابط مباشر للقسم أو المنتج'}
+              {activeTab === 'user_inbox' && 'أرسل عروضاً حصرية أو رسائل خاصة تصل مباشرة إلى بروفايل المستخدم المحدد فقط'}
               {activeTab === 'contact' && 'تحكم بروابط تليجرام، واتساب، إنستغرام، أرقام الدعم الهاتفي، ساعات العمل، والموقع الجغرافي'}
               {activeTab === 'footer' && 'حدث أرقام الهواتف، نصوص الروابط السريعة، التوقيع البراندي، وحقوق الملكية'}
               {activeTab === 'reset' && 'إعادة ضبط مصنع شامل لكافة المنتجات والأقسام والعودة للبيانات الأصلية'}
@@ -1973,11 +1988,11 @@ export const Admin: React.FC = () => {
       </div>
 
       {/* TAB CONTENT SPACES */}
-      <div className="bg-[#0b102e]/65 border border-white/10 rounded-3xl p-4 sm:p-6 shadow-2xl backdrop-blur-xl animate-fade-in">
+      <div className="bg-[#0b102e]/75 border border-white/10 rounded-3xl p-4 sm:p-6 shadow-2xl backdrop-blur-sm animate-fade-in">
         
         {/* TAB 1: PRODUCTS & PRICING */}
         {activeTab === 'products' && (
-          <div className="space-y-8">
+          <div className="space-y-5">
             <div className="flex items-center gap-2 border-b border-white/5 pb-4">
               <ShoppingBag className="text-amber-500 shrink-0" size={20} />
               <h2 className="text-lg font-black text-white">إدارة أسعار وإضافة منتجات المتجر</h2>
@@ -2234,7 +2249,7 @@ export const Admin: React.FC = () => {
                       
                       {newProduct.image && (
                         <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-white/10 bg-slate-950/40 shrink-0 self-end">
-                          <img src={newProduct.image} className="w-full h-full object-cover" alt="المعاينة" referrerPolicy="no-referrer" />
+                          <img src={newProduct.image} loading="lazy" decoding="async" className="w-full h-full object-cover" alt="المعاينة" referrerPolicy="no-referrer" />
                         </div>
                       )}
                     </div>
@@ -2404,7 +2419,7 @@ export const Admin: React.FC = () => {
 
         {/* TAB 2: PRODUCT MANAGEMENT & EDITING */}
         {activeTab === 'manage_all' && (
-          <div className="space-y-8 animate-fade-in">
+          <div className="space-y-5 animate-fade-in">
             <div className="flex items-center gap-2 border-b border-white/5 pb-4 text-right justify-end font-sans font-medium">
               <h2 className="text-lg font-black text-white">إدرارة وتعديل كافة المنتجات والأسعار ✏️</h2>
               <Tag className="text-amber-500 shrink-0" size={20} />
@@ -2984,7 +2999,7 @@ export const Admin: React.FC = () => {
 
         {/* TAB: DISCOUNTS & SPECIAL OFFERS (قسم الخصومات والتخفيضات) */}
         {activeTab === 'discounts' && (
-          <div className="space-y-8 animate-fade-in" dir="rtl">
+          <div className="space-y-5 animate-fade-in" dir="rtl">
             {/* Tab Header */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-rose-500/20 pb-4">
               <div className="text-right space-y-1">
@@ -3062,6 +3077,8 @@ export const Admin: React.FC = () => {
                         <img
                           src={selectedProd.image}
                           alt={selectedProd.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-14 h-14 object-cover rounded-xl border border-white/10 shrink-0"
                           referrerPolicy="no-referrer"
                         />
@@ -3310,6 +3327,8 @@ export const Admin: React.FC = () => {
                             <img
                               src={prod.image}
                               alt={prod.name}
+                              loading="lazy"
+                              decoding="async"
                               className="w-14 h-14 object-cover rounded-xl border border-white/10 shrink-0"
                               referrerPolicy="no-referrer"
                             />
@@ -3964,7 +3983,7 @@ export const Admin: React.FC = () => {
 
 {/* TAB 2: BANNERS & ADS */}
         {activeTab === 'banners' && (
-          <div className="space-y-8">
+          <div className="space-y-5">
             <div className="flex items-center gap-2 border-b border-white/5 pb-4">
               <Tv className="text-amber-500 shrink-0" size={20} />
               <h2 className="text-lg font-black text-white">إدارة كروت الإعلانات (سلايدر العروض)</h2>
@@ -4113,7 +4132,7 @@ export const Admin: React.FC = () => {
                       
                       {newBanner.image && (
                         <div className="relative w-16 h-10 rounded-xl overflow-hidden border border-white/10 bg-slate-950/40 shrink-0 self-end">
-                          <img src={newBanner.image} className="w-full h-full object-cover" alt="المعاينة" referrerPolicy="no-referrer" />
+                          <img src={newBanner.image} loading="lazy" decoding="async" className="w-full h-full object-cover" alt="المعاينة" referrerPolicy="no-referrer" />
                         </div>
                       )}
                     </div>
@@ -4205,6 +4224,8 @@ export const Admin: React.FC = () => {
                           <img
                             src={isEditingThis ? editBannerFields.image : ad.image}
                             alt={ad.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover filter brightness-[0.7] shrink-0"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 to-transparent p-3 flex flex-col justify-end text-right">
@@ -4334,7 +4355,7 @@ export const Admin: React.FC = () => {
 
         {/* TAB 3: BROADCAST NOTIFICATIONS */}
         {activeTab === 'notifications' && (
-          <div className="space-y-8">
+          <div className="space-y-5">
             <div className="flex items-center gap-2 border-b border-white/5 pb-4">
               <Bell className="text-amber-500 shrink-0" size={20} />
               <h2 className="text-lg font-black text-white">بث إشعارات وتنبيهات فورية لجميع الزبائن</h2>
@@ -5995,7 +6016,7 @@ export const Admin: React.FC = () => {
 
         {/* TAB: MANAGING INVESTOR STORES */}
         {activeTab === 'stores' && (
-          <div className="space-y-8 text-right font-sans animate-fade-in" dir="rtl">
+          <div className="space-y-5 text-right font-sans animate-fade-in" dir="rtl">
             <div className="flex items-center gap-2 border-b border-white/5 pb-4">
               <Store className="text-amber-500 shrink-0" size={20} />
               <h2 className="text-lg font-black text-white">إدارة وإعداد متاجر المستثمرين الشركاء 🏪</h2>
@@ -6185,7 +6206,9 @@ export const Admin: React.FC = () => {
                         <div className="flex gap-3 items-start">
                           <img 
                             src={store.image || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=150&auto=format&fit=crop'} 
-                            alt={store.name} 
+                            alt={store.name}
+                            loading="lazy"
+                            decoding="async"
                             className="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0 bg-slate-900"
                             referrerPolicy="no-referrer"
                           />
@@ -6262,6 +6285,11 @@ export const Admin: React.FC = () => {
         {/* TAB: ANALYTICS & VISITORS (تحليل) */}
         {activeTab === 'analytics' && (
           <AdminAnalyticsTab />
+        )}
+
+        {/* TAB: USER PERSONAL OFFERS & PRIVATE MESSAGES (عروض ورسائل العملاء) */}
+        {activeTab === 'user_inbox' && (
+          <AdminUserInboxTab showToast={showToast} />
         )}
 
       </div>

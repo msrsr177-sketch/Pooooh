@@ -3,38 +3,55 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Smartphone } from 'lucide-react';
 import { motion } from 'motion/react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { ThemeProvider } from './context/ThemeContext';
-import { LoginScreen } from './components/auth/LoginScreen';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { Header } from './components/layout/Header';
 import { Sidebar } from './components/layout/Sidebar';
 import { Footer } from './components/layout/Footer';
-import { Dialog } from './components/ui/Dialog';
-import { AiMaintenanceModal } from './components/ui/AiMaintenanceModal';
-import { OffersPopupModal } from './components/ui/OffersPopupModal';
-import { SettingsModal } from './components/ui/SettingsModal';
-import { FirstTimeNotificationPrompt } from './components/ui/FirstTimeNotificationPrompt';
 import { requestNotificationPermission } from './utils/notificationsHelper';
 import { recordAppVisit } from './utils/analyticsHelper';
 
-// Pages
-import { Home } from './pages/Home';
-import { CategoryDetail } from './pages/CategoryDetail';
-import { Cart } from './pages/Cart';
-import { OrderHistory } from './pages/OrderHistory';
-import { Admin } from './pages/Admin';
-import { ContactUs } from './pages/ContactUs';
-import { Stores } from './pages/Stores';
-import { StoreDetail } from './pages/StoreDetail';
-import { Discounts } from './pages/Discounts';
-import { LuckyWheel } from './pages/LuckyWheel';
+// Lazy-loaded Screens & Modals (Code Splitting)
+const LoginScreen = lazy(() => import('./components/auth/LoginScreen').then(m => ({ default: m.LoginScreen })));
+const AiMaintenanceModal = lazy(() => import('./components/ui/AiMaintenanceModal').then(m => ({ default: m.AiMaintenanceModal })));
+const OffersPopupModal = lazy(() => import('./components/ui/OffersPopupModal').then(m => ({ default: m.OffersPopupModal })));
+const SettingsModal = lazy(() => import('./components/ui/SettingsModal').then(m => ({ default: m.SettingsModal })));
+const FirstTimeNotificationPrompt = lazy(() => import('./components/ui/FirstTimeNotificationPrompt').then(m => ({ default: m.FirstTimeNotificationPrompt })));
+
+// Lazy-loaded Pages (loaded on demand per route)
+const Home = lazy(() => import('./pages/Home').then(m => ({ default: m.Home })));
+const CategoryDetail = lazy(() => import('./pages/CategoryDetail').then(m => ({ default: m.CategoryDetail })));
+const Cart = lazy(() => import('./pages/Cart').then(m => ({ default: m.Cart })));
+const OrderHistory = lazy(() => import('./pages/OrderHistory').then(m => ({ default: m.OrderHistory })));
+const Admin = lazy(() => import('./pages/Admin').then(m => ({ default: m.Admin })));
+const ContactUs = lazy(() => import('./pages/ContactUs').then(m => ({ default: m.ContactUs })));
+const Stores = lazy(() => import('./pages/Stores').then(m => ({ default: m.Stores })));
+const StoreDetail = lazy(() => import('./pages/StoreDetail').then(m => ({ default: m.StoreDetail })));
+const Discounts = lazy(() => import('./pages/Discounts').then(m => ({ default: m.Discounts })));
+const LuckyWheel = lazy(() => import('./pages/LuckyWheel').then(m => ({ default: m.LuckyWheel })));
+const Profile = lazy(() => import('./pages/Profile').then(m => ({ default: m.Profile })));
+
+const PageLoaderFallback: React.FC = () => (
+  <div className="min-h-[45vh] flex flex-col items-center justify-center gap-2.5 py-10" dir="rtl">
+    <div className="w-9 h-9 rounded-full border-2 border-rose-500/30 border-t-amber-400 animate-spin" />
+    <span className="text-xs font-bold text-slate-400">جاري التحميل...</span>
+  </div>
+);
 
 function StoreAppContent() {
-  const { activePage, activeProductDetail, setActiveProductDetail, isDbQuotaExceeded, toggleAiChat } = useStore();
+  const { activePage, isDbQuotaExceeded, isAiChatOpen } = useStore();
+  const { isSettingsModalOpen } = useTheme();
+  const [hasLoadedAiChat, setHasLoadedAiChat] = React.useState(false);
+
+  React.useEffect(() => {
+    if (isAiChatOpen && !hasLoadedAiChat) {
+      setHasLoadedAiChat(true);
+    }
+  }, [isAiChatOpen, hasLoadedAiChat]);
 
   React.useEffect(() => {
     recordAppVisit();
@@ -62,6 +79,8 @@ function StoreAppContent() {
         return <Stores />;
       case 'store-detail':
         return <StoreDetail />;
+      case 'profile':
+        return <Profile />;
       default:
         return <Home />;
     }
@@ -83,18 +102,30 @@ function StoreAppContent() {
       <Sidebar />
 
       {/* Main Container Wrapper */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {renderActivePage()}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-2 sm:px-5 lg:px-6 py-2 sm:py-4">
+        <Suspense fallback={<PageLoaderFallback />}>
+          {renderActivePage()}
+        </Suspense>
       </main>
 
-      {/* AI Maintenance Technician Modal (الدردشة التفاعلية مع الفني العراقي) */}
-      <AiMaintenanceModal />
+      {/* AI Maintenance Technician Modal (loaded only after first open) */}
+      {hasLoadedAiChat && (
+        <Suspense fallback={null}>
+          <AiMaintenanceModal />
+        </Suspense>
+      )}
 
-      {/* Offers & Discounts Popup Modal (لوحة إشعارات العروض والخصومات المنبثقة) */}
-      <OffersPopupModal />
+      {/* Offers & Discounts Popup Modal */}
+      <Suspense fallback={null}>
+        <OffersPopupModal />
+      </Suspense>
 
-      {/* Settings & Dark Mode Modal (نافذة إعدادات المظهر والوضع الليلي) */}
-      <SettingsModal />
+      {/* Settings & Dark Mode Modal (loaded on demand) */}
+      {isSettingsModalOpen && (
+        <Suspense fallback={null}>
+          <SettingsModal />
+        </Suspense>
+      )}
 
       {/* Custom footer */}
       <Footer />
@@ -132,7 +163,11 @@ function AuthenticatedApp() {
   }
 
   if (!currentUser) {
-    return <LoginScreen />;
+    return (
+      <Suspense fallback={<PageLoaderFallback />}>
+        <LoginScreen />
+      </Suspense>
+    );
   }
 
   return <StoreAppContent />;
@@ -164,7 +199,9 @@ export default function App() {
       <AuthProvider>
         <StoreProvider>
           <AuthenticatedApp />
-          <FirstTimeNotificationPrompt />
+          <Suspense fallback={null}>
+            <FirstTimeNotificationPrompt />
+          </Suspense>
         </StoreProvider>
       </AuthProvider>
     </ThemeProvider>

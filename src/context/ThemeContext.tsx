@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 
 export type ThemeMode = 'dark-comfort' | 'dark-amoled' | 'classic';
 export type ContrastLevel = 'normal' | 'high' | 'soft';
@@ -103,60 +103,79 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [themeMode, eyeComfortWarmth, contrastLevel]);
 
-  const setThemeMode = (mode: ThemeMode) => {
+  const setThemeMode = useCallback((mode: ThemeMode) => {
     setThemeModeState(mode);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, mode);
     } catch (e) {
       console.warn(e);
     }
-  };
+  }, []);
 
-  const toggleDarkMode = () => {
-    if (isDarkMode) {
-      setThemeMode('classic');
-    } else {
-      setThemeMode('dark-comfort');
-    }
-  };
+  const toggleDarkMode = useCallback(() => {
+    setThemeModeState((prev) => {
+      const next = prev === 'dark-comfort' || prev === 'dark-amoled' ? 'classic' : 'dark-comfort';
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch (e) {
+        console.warn(e);
+      }
+      return next;
+    });
+  }, []);
 
-  const setEyeComfortWarmth = (active: boolean) => {
+  const setEyeComfortWarmth = useCallback((active: boolean) => {
     setEyeComfortWarmthState(active);
     try {
       localStorage.setItem(WARMTH_STORAGE_KEY, active ? 'true' : 'false');
     } catch (e) {
       console.warn(e);
     }
-  };
+  }, []);
 
-  const setContrastLevel = (level: ContrastLevel) => {
+  const setContrastLevel = useCallback((level: ContrastLevel) => {
     setContrastLevelState(level);
     try {
       localStorage.setItem(CONTRAST_STORAGE_KEY, level);
     } catch (e) {
       console.warn(e);
     }
-  };
+  }, []);
 
-  const openSettingsModal = () => setIsSettingsModalOpen(true);
-  const closeSettingsModal = () => setIsSettingsModalOpen(false);
+  const openSettingsModal = useCallback(() => setIsSettingsModalOpen(true), []);
+  const closeSettingsModal = useCallback(() => setIsSettingsModalOpen(false), []);
+
+  const value = useMemo(
+    () => ({
+      themeMode,
+      isDarkMode,
+      eyeComfortWarmth,
+      contrastLevel,
+      setThemeMode,
+      toggleDarkMode,
+      setEyeComfortWarmth,
+      setContrastLevel,
+      isSettingsModalOpen,
+      openSettingsModal,
+      closeSettingsModal,
+    }),
+    [
+      themeMode,
+      isDarkMode,
+      eyeComfortWarmth,
+      contrastLevel,
+      setThemeMode,
+      toggleDarkMode,
+      setEyeComfortWarmth,
+      setContrastLevel,
+      isSettingsModalOpen,
+      openSettingsModal,
+      closeSettingsModal,
+    ]
+  );
 
   return (
-    <ThemeContext.Provider
-      value={{
-        themeMode,
-        isDarkMode,
-        eyeComfortWarmth,
-        contrastLevel,
-        setThemeMode,
-        toggleDarkMode,
-        setEyeComfortWarmth,
-        setContrastLevel,
-        isSettingsModalOpen,
-        openSettingsModal,
-        closeSettingsModal
-      }}
-    >
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );

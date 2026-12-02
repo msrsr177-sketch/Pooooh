@@ -56,29 +56,34 @@ interface LazyImageProps {
   className?: string;
 }
 
-const LazyImage: React.FC<LazyImageProps> = ({ src, alt, className }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
+const catLoadedImageCache = new Set<string>();
+
+const LazyImage: React.FC<LazyImageProps> = React.memo(({ src, alt, className }) => {
+  const [isLoaded, setIsLoaded] = useState(() => Boolean(src && catLoadedImageCache.has(src)));
 
   return (
     <div className="relative w-full h-full">
       {!isLoaded && (
-        <div className="absolute inset-0 animate-pulse bg-[#080d26] flex items-center justify-center">
-          <div className="w-6 h-6 rounded-full border-2 border-amber-500 border-t-transparent animate-spin" />
-        </div>
+        <div className="absolute inset-0 animate-pulse bg-[#080d26] pointer-events-none" />
       )}
       <img
         src={src}
         alt={alt}
         loading="lazy"
+        decoding="async"
         width="400"
         height="300"
-        onLoad={() => setIsLoaded(true)}
-        className={`${className || ''} ${isLoaded ? 'opacity-100' : 'opacity-0'} transition-opacity duration-500`}
+        onLoad={() => {
+          if (src) catLoadedImageCache.add(src);
+          setIsLoaded(true);
+        }}
+        onError={() => setIsLoaded(true)}
+        className={`${className || ''} ${isLoaded ? 'opacity-100' : 'opacity-0'} transition-opacity duration-200`}
         referrerPolicy="no-referrer"
       />
     </div>
   );
-};
+});
 
 const PhoneSoftwareShowcase: React.FC = () => {
   const softwareServices = [
@@ -175,81 +180,81 @@ const PhoneSoftwareShowcase: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6 text-right animate-fade-in" dir="rtl">
+    <div className="space-y-2 sm:space-y-4 text-right animate-fade-in" dir="rtl">
       {/* Intro Hero Card */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#1d0716]/95 via-[#2b0819]/90 to-[#12020a]/95 border-2 border-amber-500/30 shadow-2xl relative overflow-hidden space-y-4">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="p-2 sm:p-5 rounded-xl sm:rounded-3xl bg-gradient-to-br from-[#1d0716]/95 via-[#2b0819]/90 to-[#12020a]/95 border sm:border-2 border-amber-500/30 shadow-2xl relative overflow-hidden space-y-2 sm:space-y-3">
+        <div className="absolute top-0 right-0 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-5">
-          <div className="flex items-center gap-3.5">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 via-rose-600 to-amber-600 p-0.5 shadow-xl flex items-center justify-center shrink-0">
-              <div className="w-full h-full bg-[#1b030a] rounded-[14px] flex items-center justify-center">
-                <Cpu size={28} className="text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.6)]" />
+        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 sm:gap-3 border-b border-white/10 pb-2 sm:pb-3.5">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-500 via-rose-600 to-amber-600 p-0.5 shadow-xl flex items-center justify-center shrink-0">
+              <div className="w-full h-full bg-[#1b030a] rounded-[10px] sm:rounded-[14px] flex items-center justify-center">
+                <Cpu size={18} className="text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.6)] sm:w-[22px] sm:h-[22px]" />
               </div>
             </div>
             <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg sm:text-2xl font-black text-white">دليل خدمات برمجة وسوفتوير الهواتف ⚡</h2>
-                <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-black">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h2 className="text-sm sm:text-xl font-black text-white">دليل خدمات برمجة وسوفتوير الهواتف ⚡</h2>
+                <span className="text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-black">
                   صفحة تعريفية • للقراءة فقط 📖
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-300 font-medium mt-1">
+              <p className="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">
                 جميع حلول الأنظمة الذكية، الرومات الرسمية، فك الحمايات والشبكات بأحدث البوكسات والأدوات البرمجية المعتمدة
               </p>
             </div>
           </div>
 
-          <div className="bg-black/40 border border-amber-500/30 px-3.5 py-2 rounded-2xl flex items-center gap-2">
-            <ShieldCheck size={18} className="text-emerald-400 shrink-0" />
-            <span className="text-xs font-bold text-slate-200">حلول نظامية وضمان برمجي معتمد</span>
+          <div className="bg-black/40 border border-amber-500/30 px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl flex items-center gap-1.5">
+            <ShieldCheck size={14} className="text-emerald-400 shrink-0" />
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-200">حلول نظامية وضمان برمجي معتمد</span>
           </div>
         </div>
 
         {/* 4 Pillars */}
-        <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-2.5 pt-1">
-          <div className="p-3 rounded-2xl bg-black/30 border border-white/10 text-center">
-            <span className="text-base block mb-0.5">💻</span>
-            <span className="text-xs font-bold text-white block">رومات رسمية وكالة</span>
-            <span className="text-[10px] text-slate-400">تحديثات أصلية مستقرة</span>
+        <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-2 pt-0.5">
+          <div className="p-2 rounded-xl bg-black/30 border border-white/10 text-center">
+            <span className="text-xs sm:text-sm block mb-0.5">💻</span>
+            <span className="text-[10px] sm:text-[11px] font-bold text-white block">رومات رسمية وكالة</span>
+            <span className="text-[9px] text-slate-400">تحديثات أصلية مستقرة</span>
           </div>
-          <div className="p-3 rounded-2xl bg-black/30 border border-white/10 text-center">
-            <span className="text-base block mb-0.5">🔓</span>
-            <span className="text-xs font-bold text-white block">أحدث البوكسات المعتمدة</span>
-            <span className="text-[10px] text-slate-400">فك الحمايات بدون فك جهاز</span>
+          <div className="p-2 rounded-xl bg-black/30 border border-white/10 text-center">
+            <span className="text-xs sm:text-sm block mb-0.5">🔓</span>
+            <span className="text-[10px] sm:text-[11px] font-bold text-white block">أحدث البوكسات المعتمدة</span>
+            <span className="text-[9px] text-slate-400">فك الحمايات بدون فك جهاز</span>
           </div>
-          <div className="p-3 rounded-2xl bg-black/30 border border-white/10 text-center">
-            <span className="text-base block mb-0.5">🔒</span>
-            <span className="text-xs font-bold text-white block">سرية وخصوصية تامة</span>
-            <span className="text-[10px] text-slate-400">حماية مشددة لبيانات الزبون</span>
+          <div className="p-2 rounded-xl bg-black/30 border border-white/10 text-center">
+            <span className="text-xs sm:text-sm block mb-0.5">🔒</span>
+            <span className="text-[10px] sm:text-[11px] font-bold text-white block">سرية وخصوصية تامة</span>
+            <span className="text-[9px] text-slate-400">حماية مشددة لبيانات الزبون</span>
           </div>
-          <div className="p-3 rounded-2xl bg-black/30 border border-white/10 text-center">
-            <span className="text-base block mb-0.5">⚡</span>
-            <span className="text-xs font-bold text-white block">سرعة ودقة الإنجاز</span>
-            <span className="text-[10px] text-slate-400">فحص فوري وتسليم مباشر</span>
+          <div className="p-2 rounded-xl bg-black/30 border border-white/10 text-center">
+            <span className="text-xs sm:text-sm block mb-0.5">⚡</span>
+            <span className="text-[10px] sm:text-[11px] font-bold text-white block">سرعة ودقة الإنجاز</span>
+            <span className="text-[9px] text-slate-400">فحص فوري وتسليم مباشر</span>
           </div>
         </div>
       </div>
 
       {/* Services Grid (READ-ONLY, NO PRICES, NO BUTTONS) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
         {softwareServices.map((service) => (
           <div 
             key={service.id}
-            className="p-5 rounded-2xl bg-gradient-to-br from-[#1a040e]/90 via-[#220613]/80 to-[#12020a]/90 border border-rose-900/30 hover:border-amber-500/40 transition-all duration-300 shadow-xl space-y-3.5 relative overflow-hidden"
+            className="p-2 sm:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#1a040e]/90 via-[#220613]/80 to-[#12020a]/90 border border-rose-900/30 hover:border-amber-500/40 transition-all duration-300 shadow-xl space-y-1.5 sm:space-y-2.5 relative overflow-hidden"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-black/40 border border-white/10 shrink-0">
+            <div className="flex flex-col sm:flex-row items-start justify-between gap-1.5 sm:gap-2.5">
+              <div className="flex items-center gap-1.5 sm:gap-2.5">
+                <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-black/40 border border-white/10 shrink-0">
                   {service.icon}
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-white">{service.title}</h3>
-                  <span className="text-[10px] font-mono text-slate-400">{service.subtitle}</span>
+                  <h3 className="text-[11px] sm:text-sm font-black text-white leading-tight">{service.title}</h3>
+                  <span className="text-[8px] sm:text-[9px] font-mono text-slate-400 line-clamp-1">{service.subtitle}</span>
                 </div>
               </div>
-              <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold border shrink-0 ${service.badgeColor}`}>
+              <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold border shrink-0 ${service.badgeColor}`}>
                 {service.badge}
               </span>
             </div>
@@ -274,21 +279,21 @@ const PhoneSoftwareShowcase: React.FC = () => {
       </div>
 
       {/* Crucial Instructions & Advice Box for Customers */}
-      <div className="p-5 rounded-2xl bg-[#14020a]/90 border border-amber-500/25 space-y-3 shadow-lg">
-        <div className="flex items-center gap-2 text-amber-400 font-black text-xs sm:text-sm">
-          <AlertTriangle size={18} />
+      <div className="p-2 sm:p-4 rounded-xl sm:rounded-2xl bg-[#14020a]/90 border border-amber-500/25 space-y-2 shadow-lg">
+        <div className="flex items-center gap-1.5 text-amber-400 font-black text-xs sm:text-sm">
+          <AlertTriangle size={15} />
           <span>إرشادات ونصائح هامة للزبائن قبل إجراء عمليات السوفتوير ⚠️</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] text-slate-300">
-          <div className="p-3 rounded-xl bg-black/40 border border-white/5 space-y-1">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[10px] sm:text-[11px] text-slate-300">
+          <div className="p-2 rounded-xl bg-black/40 border border-white/5 space-y-0.5">
             <span className="font-bold text-amber-300 block">🔋 شحن البطارية:</span>
             <p>يُفضل أن تكون نسبة شحن الجهاز 50% فما فوق لتجنب انقطاع التيار أثناء تفليش النظام.</p>
           </div>
-          <div className="p-3 rounded-xl bg-black/40 border border-white/5 space-y-1">
+          <div className="p-2 rounded-xl bg-black/40 border border-white/5 space-y-0.5">
             <span className="font-bold text-amber-300 block">📄 إثبات الملكية:</span>
             <p>في حالات فك الرموز والحسابات، يرجى إحضار كارتون الجهاز أو إثبات الملكية لضمان الأمان والشرعية.</p>
           </div>
-          <div className="p-3 rounded-xl bg-black/40 border border-white/5 space-y-1">
+          <div className="col-span-2 sm:col-span-1 p-2 rounded-xl bg-black/40 border border-white/5 space-y-0.5">
             <span className="font-bold text-amber-300 block">🚫 تجنب الفورمات العشوائي:</span>
             <p>تكرار محاولات الفورمات اليدوي في حال وجود حساب Google قد يؤدي لإغلاق الهاتف بشكل أمني مشدد.</p>
           </div>
@@ -296,9 +301,9 @@ const PhoneSoftwareShowcase: React.FC = () => {
       </div>
 
       {/* Official Bottom Note (Informational Only) */}
-      <div className="p-4 rounded-2xl bg-black/40 border border-white/10 text-center text-xs text-slate-300 space-y-1">
+      <div className="p-2 sm:p-3.5 rounded-xl sm:rounded-2xl bg-black/40 border border-white/10 text-center text-[10px] sm:text-xs text-slate-300 space-y-0.5">
         <p className="font-bold text-amber-400">💡 تنويه متجر نيو فون الرسمي:</p>
-        <p className="text-[11px] text-slate-400">
+        <p className="text-[10px] sm:text-[11px] text-slate-400">
           هذه الصفحة مخصصة لعرض وشرح كافة خدمات السوفتوير والبرمجة المتوفرة في مركز نيو فون. يتم تحديد مدة العمل وفحص الجهاز في المحل بحضور الزبون لضمان الشفافية والثقة.
         </p>
       </div>
@@ -401,81 +406,81 @@ const PhoneMaintenanceShowcase: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6 text-right animate-fade-in" dir="rtl">
+    <div className="space-y-2 sm:space-y-4 text-right animate-fade-in" dir="rtl">
       {/* Intro Hero Card */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#1d0716]/95 via-[#2b0819]/90 to-[#12020a]/95 border-2 border-rose-500/30 shadow-2xl relative overflow-hidden space-y-4">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="p-2 sm:p-5 rounded-xl sm:rounded-3xl bg-gradient-to-br from-[#1d0716]/95 via-[#2b0819]/90 to-[#12020a]/95 border sm:border-2 border-rose-500/30 shadow-2xl relative overflow-hidden space-y-2 sm:space-y-3">
+        <div className="absolute top-0 right-0 w-72 h-72 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-5">
-          <div className="flex items-center gap-3.5">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 via-amber-500 to-rose-600 p-0.5 shadow-xl flex items-center justify-center shrink-0">
-              <div className="w-full h-full bg-[#1b030a] rounded-[14px] flex items-center justify-center">
-                <Wrench size={28} className="text-rose-400 drop-shadow-[0_0_10px_rgba(244,63,94,0.6)]" />
+        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 sm:gap-3 border-b border-white/10 pb-2 sm:pb-3.5">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-rose-500 via-amber-500 to-rose-600 p-0.5 shadow-xl flex items-center justify-center shrink-0">
+              <div className="w-full h-full bg-[#1b030a] rounded-[10px] sm:rounded-[14px] flex items-center justify-center">
+                <Wrench size={18} className="text-rose-400 drop-shadow-[0_0_10px_rgba(244,63,94,0.6)] sm:w-[22px] sm:h-[22px]" />
               </div>
             </div>
             <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg sm:text-2xl font-black text-white">دليل خدمات الصيانة المادية وقطع الغيار 🛠️</h2>
-                <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-black">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h2 className="text-sm sm:text-xl font-black text-white">دليل خدمات الصيانة المادية وقطع الغيار 🛠️</h2>
+                <span className="text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-black">
                   صفحة تعريفية • للقراءة فقط 📖
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-300 font-medium mt-1">
+              <p className="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">
                 ورشة صيانة متكاملة مجهزة بمجاهر رقمية ومحطات لحام ليزرية لتقديم صيانة احترافية بقطع أصلية وكالة
               </p>
             </div>
           </div>
 
-          <div className="bg-black/40 border border-rose-500/30 px-3.5 py-2 rounded-2xl flex items-center gap-2">
-            <ShieldCheck size={18} className="text-emerald-400 shrink-0" />
-            <span className="text-xs font-bold text-slate-200">قطع أصلية وكالة مع ضمان صيانة معتمد</span>
+          <div className="bg-black/40 border border-rose-500/30 px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl flex items-center gap-1.5">
+            <ShieldCheck size={14} className="text-emerald-400 shrink-0" />
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-200">قطع أصلية وكالة مع ضمان صيانة معتمد</span>
           </div>
         </div>
 
         {/* 4 Pillars */}
-        <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-2.5 pt-1">
-          <div className="p-3 rounded-2xl bg-black/30 border border-white/10 text-center">
-            <span className="text-base block mb-0.5">🔬</span>
-            <span className="text-xs font-bold text-white block">ميكروسكوب ولحام دقيق</span>
-            <span className="text-[10px] text-slate-400">صيانة مجهرية متناهية الصغر</span>
+        <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-2 pt-0.5">
+          <div className="p-2 rounded-xl bg-black/30 border border-white/10 text-center">
+            <span className="text-xs sm:text-sm block mb-0.5">🔬</span>
+            <span className="text-[10px] sm:text-[11px] font-bold text-white block">ميكروسكوب ولحام دقيق</span>
+            <span className="text-[9px] text-slate-400">صيانة مجهرية متناهية الصغر</span>
           </div>
-          <div className="p-3 rounded-2xl bg-black/30 border border-white/10 text-center">
-            <span className="text-base block mb-0.5">📱</span>
-            <span className="text-xs font-bold text-white block">True Tone وصحة 100%</span>
-            <span className="text-[10px] text-slate-400">برمجة الشاشات والبطاريات</span>
+          <div className="p-2 rounded-xl bg-black/30 border border-white/10 text-center">
+            <span className="text-xs sm:text-sm block mb-0.5">📱</span>
+            <span className="text-[10px] sm:text-[11px] font-bold text-white block">True Tone وصحة 100%</span>
+            <span className="text-[9px] text-slate-400">برمجة الشاشات والبطاريات</span>
           </div>
-          <div className="p-3 rounded-2xl bg-black/30 border border-white/10 text-center">
-            <span className="text-base block mb-0.5">💧</span>
-            <span className="text-xs font-bold text-white block">غسيل سونيك للرطوبة</span>
-            <span className="text-[10px] text-slate-400">إنقاذ الأجهزة الساقطة بالماء</span>
+          <div className="p-2 rounded-xl bg-black/30 border border-white/10 text-center">
+            <span className="text-xs sm:text-sm block mb-0.5">💧</span>
+            <span className="text-[10px] sm:text-[11px] font-bold text-white block">غسيل سونيك للرطوبة</span>
+            <span className="text-[9px] text-slate-400">إنقاذ الأجهزة الساقطة بالماء</span>
           </div>
-          <div className="p-3 rounded-2xl bg-black/30 border border-white/10 text-center">
-            <span className="text-base block mb-0.5">🛡️</span>
-            <span className="text-xs font-bold text-white block">ضمان حقيقي وثقة</span>
-            <span className="text-[10px] text-slate-400">فحص تجريبي أمام الزبون</span>
+          <div className="p-2 rounded-xl bg-black/30 border border-white/10 text-center">
+            <span className="text-xs sm:text-sm block mb-0.5">🛡️</span>
+            <span className="text-[10px] sm:text-[11px] font-bold text-white block">ضمان حقيقي وثقة</span>
+            <span className="text-[9px] text-slate-400">فحص تجريبي أمام الزبون</span>
           </div>
         </div>
       </div>
 
       {/* Services Grid (READ-ONLY, NO PRICES, NO BUTTONS) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
         {maintenanceServices.map((service) => (
           <div 
             key={service.id}
-            className="p-5 rounded-2xl bg-gradient-to-br from-[#1a040e]/90 via-[#220613]/80 to-[#12020a]/90 border border-rose-900/30 hover:border-rose-500/40 transition-all duration-300 shadow-xl space-y-3.5 relative overflow-hidden"
+            className="p-2 sm:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#1a040e]/90 via-[#220613]/80 to-[#12020a]/90 border border-rose-900/30 hover:border-rose-500/40 transition-all duration-300 shadow-xl space-y-1.5 sm:space-y-2.5 relative overflow-hidden"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-black/40 border border-white/10 shrink-0">
+            <div className="flex flex-col sm:flex-row items-start justify-between gap-1.5 sm:gap-2.5">
+              <div className="flex items-center gap-1.5 sm:gap-2.5">
+                <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-black/40 border border-white/10 shrink-0">
                   {service.icon}
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-white">{service.title}</h3>
-                  <span className="text-[10px] font-mono text-slate-400">{service.subtitle}</span>
+                  <h3 className="text-[11px] sm:text-sm font-black text-white leading-tight">{service.title}</h3>
+                  <span className="text-[8px] sm:text-[9px] font-mono text-slate-400 line-clamp-1">{service.subtitle}</span>
                 </div>
               </div>
-              <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold border shrink-0 ${service.badgeColor}`}>
+              <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold border shrink-0 ${service.badgeColor}`}>
                 {service.badge}
               </span>
             </div>
@@ -500,21 +505,21 @@ const PhoneMaintenanceShowcase: React.FC = () => {
       </div>
 
       {/* Emergency First Aid Box for Devices */}
-      <div className="p-5 rounded-2xl bg-[#14020a]/90 border border-rose-500/25 space-y-3 shadow-lg">
-        <div className="flex items-center gap-2 text-rose-400 font-black text-xs sm:text-sm">
-          <AlertTriangle size={18} />
+      <div className="p-2 sm:p-4 rounded-xl sm:rounded-2xl bg-[#14020a]/90 border border-rose-500/25 space-y-2 shadow-lg">
+        <div className="flex items-center gap-1.5 text-rose-400 font-black text-xs sm:text-sm">
+          <AlertTriangle size={15} />
           <span>إسعافات أولية طارئة لحماية جهازك من التلف الدائم 🚨</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] text-slate-300">
-          <div className="p-3 rounded-xl bg-black/40 border border-white/5 space-y-1">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[10px] sm:text-[11px] text-slate-300">
+          <div className="p-2 rounded-xl bg-black/40 border border-white/5 space-y-0.5">
             <span className="font-bold text-rose-300 block">💧 إذا وقع الجهاز بالماء:</span>
             <p>طفيه فوراً وما تحطه على الشاحن نهائياً! الشحن مع الرطوبة يسبب شورت يحرق المعالج. وسالفة الرز لا تعتمد عليها.</p>
           </div>
-          <div className="p-3 rounded-xl bg-black/40 border border-white/5 space-y-1">
+          <div className="p-2 rounded-xl bg-black/40 border border-white/5 space-y-0.5">
             <span className="font-bold text-rose-300 block">🔥 حرارة أو انتفاخ البطارية:</span>
             <p>افصل الشاحن فوراً، لا تضغط على الشاشة المرتفعة، وجيبه للمحل لتبديل البطارية بأمان قبل أن تنفجر أو تؤذي الشاشة.</p>
           </div>
-          <div className="p-3 rounded-xl bg-black/40 border border-white/5 space-y-1">
+          <div className="col-span-2 sm:col-span-1 p-2 rounded-xl bg-black/40 border border-white/5 space-y-0.5">
             <span className="font-bold text-rose-300 block">📱 كسر الشاشة مع بقاء اللمس:</span>
             <p>لا تتأخر بتبديل الباغة حتى لا يتسرب الضغط للشاشة الداخلية أو تتأكسد خطوط اللمس الحساسة.</p>
           </div>
@@ -522,9 +527,9 @@ const PhoneMaintenanceShowcase: React.FC = () => {
       </div>
 
       {/* Official Bottom Note (Informational Only) */}
-      <div className="p-4 rounded-2xl bg-black/40 border border-white/10 text-center text-xs text-slate-300 space-y-1">
+      <div className="p-2 sm:p-3.5 rounded-xl sm:rounded-2xl bg-black/40 border border-white/10 text-center text-[10px] sm:text-xs text-slate-300 space-y-0.5">
         <p className="font-bold text-rose-400">💡 تنويه متجر نيو فون الرسمي:</p>
-        <p className="text-[11px] text-slate-400">
+        <p className="text-[10px] sm:text-[11px] text-slate-400">
           هذه الصفحة مخصصة لعرض وشرح كافة خدمات الصيانة المادية المتوفرة في نيو فون. يتم فحص الجهاز وتقدير القطع المطلوبة بالمحل أمام الزبون لضمان الشفافية والثقة الكاملة.
         </p>
       </div>
@@ -643,82 +648,82 @@ const ICloudServiceShowcase: React.FC = () => {
     : '';
 
   return (
-    <div id="newphone-icloud-service-page" className="space-y-6 animate-fade-in text-right max-w-4xl mx-auto" dir="rtl">
+    <div id="newphone-icloud-service-page" className="space-y-2 sm:space-y-4 animate-fade-in text-right max-w-3xl mx-auto" dir="rtl">
       {/* 1. Header Banner & Trust Guarantee */}
-      <div className="p-5 sm:p-7 rounded-3xl bg-gradient-to-br from-[#12020a]/95 via-[#230412]/90 to-[#12020a]/95 border-2 border-rose-500/35 shadow-2xl relative overflow-hidden space-y-4">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="p-2 sm:p-5 rounded-xl sm:rounded-3xl bg-gradient-to-br from-[#12020a]/95 via-[#230412]/90 to-[#12020a]/95 border sm:border-2 border-rose-500/35 shadow-2xl relative overflow-hidden space-y-2 sm:space-y-3">
+        <div className="absolute top-0 right-0 w-56 h-56 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-56 h-56 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-rose-500/20 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 via-rose-600 to-amber-500 p-0.5 shadow-xl flex items-center justify-center shrink-0">
-              <div className="w-full h-full bg-[#1b030a] rounded-[14px] flex items-center justify-center">
-                <Cloud size={28} className="text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.7)]" />
+        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 sm:gap-3 border-b border-rose-500/20 pb-2 sm:pb-3">
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-sky-500 via-rose-600 to-amber-500 p-0.5 shadow-xl flex items-center justify-center shrink-0">
+              <div className="w-full h-full bg-[#1b030a] rounded-[10px] sm:rounded-[14px] flex items-center justify-center">
+                <Cloud size={18} className="text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.7)] sm:w-[22px] sm:h-[22px]" />
               </div>
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-black text-white">خدمة إنشاء وتوثيق حساب أيكلود (iCloud) ☁️</h1>
-                <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-black">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h1 className="text-sm sm:text-lg font-black text-white">خدمة إنشاء وتوثيق حساب أيكلود (iCloud) ☁️</h1>
+                <span className="text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-black">
                   ضمان رسمي 100%
                 </span>
               </div>
-              <p className="text-xs text-rose-200/80 font-medium mt-1">حساب Apple ID رسمي ونظامي خاص بك مع تسليم كامل للمعلومات والأسئلة السرية</p>
+              <p className="text-[11px] sm:text-xs text-rose-200/80 font-medium mt-0.5">حساب Apple ID رسمي ونظامي خاص بك مع تسليم كامل للمعلومات والأسئلة السرية</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 bg-rose-950/70 border border-rose-500/35 px-4 py-2 rounded-2xl shadow-md">
-            <span className="text-xs text-rose-300 font-bold">سعر الخدمة:</span>
-            <span className="text-base sm:text-lg font-black text-amber-400 font-sans">10,000 د.ع فقط</span>
+          <div className="flex items-center gap-1.5 bg-rose-950/70 border border-rose-500/35 px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl shadow-md">
+            <span className="text-[10px] sm:text-[11px] text-rose-300 font-bold">سعر الخدمة:</span>
+            <span className="text-xs sm:text-base font-black text-amber-400 font-sans">10,000 د.ع فقط</span>
           </div>
         </div>
 
         {/* 4 Feature badges */}
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-          <div className="p-3 rounded-2xl bg-black/35 border border-rose-500/20 flex items-center gap-2 text-xs text-slate-200">
-            <ShieldCheck size={16} className="text-emerald-400 shrink-0" />
+        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
+          <div className="p-2 rounded-xl bg-black/35 border border-rose-500/20 flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-200">
+            <ShieldCheck size={13} className="text-emerald-400 shrink-0" />
             <span className="font-bold">ضمان حقيقي وثقة 100%</span>
           </div>
-          <div className="p-3 rounded-2xl bg-black/35 border border-rose-500/20 flex items-center gap-2 text-xs text-slate-200">
-            <Lock size={16} className="text-sky-400 shrink-0" />
+          <div className="p-2 rounded-xl bg-black/35 border border-rose-500/20 flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-200">
+            <Lock size={13} className="text-sky-400 shrink-0" />
             <span className="font-bold">خصوصية وأمان مطلق</span>
           </div>
-          <div className="p-3 rounded-2xl bg-black/35 border border-rose-500/20 flex items-center gap-2 text-xs text-slate-200">
-            <Smartphone size={16} className="text-amber-400 shrink-0" />
+          <div className="p-2 rounded-xl bg-black/35 border border-rose-500/20 flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-200">
+            <Smartphone size={13} className="text-amber-400 shrink-0" />
             <span className="font-bold">تنزيل ونسخ احتياطي فوراً</span>
           </div>
-          <div className="p-3 rounded-2xl bg-black/35 border border-rose-500/20 flex items-center gap-2 text-xs text-slate-200">
-            <CheckCircle2 size={16} className="text-rose-400 shrink-0" />
+          <div className="p-2 rounded-xl bg-black/35 border border-rose-500/20 flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-200">
+            <CheckCircle2 size={13} className="text-rose-400 shrink-0" />
             <span className="font-bold">تسليم فوري للمعلومات</span>
           </div>
         </div>
       </div>
 
       {/* 2. Form Card for iCloud Request */}
-      <form onSubmit={handleSubmit} className="p-6 sm:p-8 rounded-3xl bg-[#1d040e]/90 border border-rose-500/30 shadow-2xl space-y-6">
-        <div className="border-b border-rose-500/20 pb-4">
-          <h2 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
-            <User size={18} className="text-rose-400" />
+      <form onSubmit={handleSubmit} className="p-2 sm:p-6 rounded-xl sm:rounded-3xl bg-[#1d040e]/90 border border-rose-500/30 shadow-2xl space-y-2.5 sm:space-y-4">
+        <div className="border-b border-rose-500/20 pb-2 sm:pb-3">
+          <h2 className="text-xs sm:text-base font-black text-white flex items-center gap-1.5">
+            <User size={15} className="text-rose-400" />
             <span>بيانات صاحب الحساب المطلوبة للإنشاء</span>
           </h2>
-          <p className="text-xs text-slate-300 mt-1">
+          <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5">
             يرجى ملء الحقول التالية بدقة ليتم إصدار الحساب النظامي باسمك ومعلوماتك
           </p>
         </div>
 
         {/* Error alert */}
         {errorMessage && (
-          <div className="p-3 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center gap-2 animate-shake">
-            <AlertTriangle size={16} className="shrink-0" />
+          <div className="p-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center gap-2 animate-shake">
+            <AlertTriangle size={14} className="shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3.5">
           {/* FIELD 1: Full Name */}
-          <div className="space-y-2">
-            <label className="text-xs font-black text-slate-200 flex items-center gap-1.5">
-              <User size={14} className="text-rose-400" />
+          <div className="space-y-1.5">
+            <label className="text-[11px] sm:text-xs font-black text-slate-200 flex items-center gap-1.5">
+              <User size={13} className="text-rose-400" />
               <span>حقل الاسم الكامل (الثنائي أو الثلاثي) *</span>
             </label>
             <input
@@ -730,14 +735,14 @@ const ICloudServiceShowcase: React.FC = () => {
               }}
               placeholder="مثال: محمد هادي علي"
               required
-              className="w-full bg-black/50 border border-rose-500/30 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-rose-500 font-bold transition-colors"
+              className="w-full bg-black/50 border border-rose-500/30 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none focus:border-rose-500 font-bold transition-colors"
             />
           </div>
 
           {/* FIELD 2: Phone Number */}
-          <div className="space-y-2">
-            <label className="text-xs font-black text-slate-200 flex items-center gap-1.5">
-              <Phone size={14} className="text-rose-400" />
+          <div className="space-y-1.5">
+            <label className="text-[11px] sm:text-xs font-black text-slate-200 flex items-center gap-1.5">
+              <Phone size={13} className="text-rose-400" />
               <span>حقل رقم الهاتف للتواصل واستلام الحساب *</span>
             </label>
             <input
@@ -750,18 +755,18 @@ const ICloudServiceShowcase: React.FC = () => {
               placeholder="مثال: 07712345678"
               required
               dir="ltr"
-              className="w-full bg-black/50 border border-rose-500/30 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-rose-500 font-mono font-bold text-right transition-colors"
+              className="w-full bg-black/50 border border-rose-500/30 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none focus:border-rose-500 font-mono font-bold text-right transition-colors"
             />
           </div>
         </div>
 
         {/* FIELD 3: Full Date of Birth (مواليد كاملة: اليوم / الشهر / السنة) */}
-        <div className="space-y-2">
-          <label className="text-xs font-black text-slate-200 flex items-center gap-1.5">
-            <Calendar size={14} className="text-amber-400" />
+        <div className="space-y-1.5">
+          <label className="text-[11px] sm:text-xs font-black text-slate-200 flex items-center gap-1.5">
+            <Calendar size={13} className="text-amber-400" />
             <span>حقل المواليد كاملة (اليوم / الشهر / السنة) *</span>
           </label>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2.5">
             {/* Day */}
             <div>
               <input
@@ -775,7 +780,7 @@ const ICloudServiceShowcase: React.FC = () => {
                 }}
                 placeholder="اليوم (1-31)"
                 required
-                className="w-full bg-black/50 border border-rose-500/30 rounded-2xl px-3 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400 font-mono font-bold text-center transition-colors"
+                className="w-full bg-black/50 border border-rose-500/30 rounded-xl px-2.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400 font-mono font-bold text-center transition-colors"
               />
             </div>
             {/* Month */}
@@ -791,7 +796,7 @@ const ICloudServiceShowcase: React.FC = () => {
                 }}
                 placeholder="الشهر (1-12)"
                 required
-                className="w-full bg-black/50 border border-rose-500/30 rounded-2xl px-3 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400 font-mono font-bold text-center transition-colors"
+                className="w-full bg-black/50 border border-rose-500/30 rounded-xl px-2.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400 font-mono font-bold text-center transition-colors"
               />
             </div>
             {/* Year */}
@@ -807,7 +812,7 @@ const ICloudServiceShowcase: React.FC = () => {
                 }}
                 placeholder="السنة (مثال: 1998)"
                 required
-                className="w-full bg-black/50 border border-rose-500/30 rounded-2xl px-3 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400 font-mono font-bold text-center transition-colors"
+                className="w-full bg-black/50 border border-rose-500/30 rounded-xl px-2.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400 font-mono font-bold text-center transition-colors"
               />
             </div>
           </div>
@@ -837,32 +842,34 @@ const ICloudServiceShowcase: React.FC = () => {
           {!cardImage ? (
             <label
               htmlFor="icloud-card-image-input"
-              className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-rose-500/30 hover:border-rose-500/60 rounded-2xl bg-black/30 hover:bg-black/40 cursor-pointer transition-all duration-200 group"
+              className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-rose-500/30 hover:border-rose-500/60 rounded-2xl bg-black/30 hover:bg-black/40 cursor-pointer transition-all duration-200 group"
             >
-              <div className="p-3 rounded-full bg-rose-500/10 group-hover:bg-rose-500/20 text-rose-300 mb-2 transition-colors">
-                <Upload size={22} />
+              <div className="p-2.5 rounded-full bg-rose-500/10 group-hover:bg-rose-500/20 text-rose-300 mb-1.5 transition-colors">
+                <Upload size={19} />
               </div>
               <span className="text-xs font-bold text-slate-200 group-hover:text-white transition-colors">
                 اضغط هنا لرفع أو التقاط صورة (اختياري)
               </span>
-              <span className="text-[10px] text-slate-400 mt-1">
+              <span className="text-[10px] text-slate-400 mt-0.5">
                 يدعم JPG, PNG حتى 5 ميغابايت
               </span>
             </label>
           ) : (
-            <div className="relative p-3 rounded-2xl bg-black/50 border border-rose-500/40 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+            <div className="relative p-2.5 rounded-2xl bg-black/50 border border-rose-500/40 flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2.5">
                 <img
                   src={cardImage}
                   alt="الصورة المرفقة"
-                  className="w-16 h-16 object-cover rounded-xl border border-white/20 shadow-md"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-12 h-12 object-cover rounded-xl border border-white/20 shadow-md"
                 />
                 <div>
                   <div className="flex items-center gap-1 text-emerald-400 text-xs font-black">
-                    <CheckCircle2 size={14} />
+                    <CheckCircle2 size={13} />
                     <span>تم إرفاق الصورة بنجاح</span>
                   </div>
-                  <span className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
+                  <span className="text-[10px] text-slate-400 line-clamp-1 mt-0.5">
                     {imageFileName || 'صورة مرفقة'}
                   </span>
                 </div>
@@ -871,9 +878,9 @@ const ICloudServiceShowcase: React.FC = () => {
               <button
                 type="button"
                 onClick={handleRemoveImage}
-                className="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                className="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
               >
-                <X size={14} />
+                <X size={13} />
                 <span>حذف الصورة</span>
               </button>
             </div>
@@ -881,17 +888,17 @@ const ICloudServiceShowcase: React.FC = () => {
         </div>
 
         {/* Submit Button */}
-        <div className="pt-2">
+        <div className="pt-1">
           <button
             type="submit"
             disabled={isSubmitting}
-            className={`w-full py-4 px-6 rounded-2xl text-sm font-black transition-all flex items-center justify-center gap-2 shadow-xl cursor-pointer ${
+            className={`w-full h-8 sm:h-10 px-4 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 shadow-xl cursor-pointer ${
               isSubmitting
                 ? 'bg-slate-800 text-slate-400 cursor-not-allowed'
                 : 'bg-gradient-to-l from-rose-600 via-amber-500 to-rose-600 hover:from-rose-500 hover:to-amber-400 text-slate-950 border border-amber-300/40 shadow-rose-950/60 active:scale-95 duration-150'
             }`}
           >
-            <Cloud size={18} />
+            <Cloud size={15} />
             <span>
               {isSubmitting
                 ? 'جاري إرسال طلب إنشاء الحساب...'
@@ -904,19 +911,19 @@ const ICloudServiceShowcase: React.FC = () => {
       {/* Confirmation Modal when order is submitted */}
       <AnimatePresence>
         {submittedOrder && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3.5 bg-black/80 backdrop-blur-md">
             <motion.div
               initial={{ scale: 0.85, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.85, opacity: 0, y: 20 }}
-              className="max-w-md w-full p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-[#1d0510] via-[#2a0718] to-[#14020a] border-2 border-rose-500/50 shadow-2xl text-center space-y-5 relative overflow-hidden"
+              className="max-w-sm w-full p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-[#1d0510] via-[#2a0718] to-[#14020a] border-2 border-rose-500/50 shadow-2xl text-center space-y-4 relative overflow-hidden"
             >
-              <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-400 text-3xl shadow-xl">
-                <CheckCircle2 size={36} />
+              <div className="w-13 h-13 mx-auto rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-400 text-2xl shadow-xl">
+                <CheckCircle2 size={28} />
               </div>
 
-              <div className="space-y-2">
-                <h3 className="text-xl font-black text-white">تم استلام طلبك بنجاح! ☁️🎉</h3>
+              <div className="space-y-1.5">
+                <h3 className="text-lg font-black text-white">تم استلام طلبك بنجاح! ☁️🎉</h3>
                 <p className="text-xs text-slate-300">
                   سيقوم كادر نيو فون بإعداد حساب الأيكلود الخاص بك وتسليمك الإيميل وكلمة السر فورياً.
                 </p>
@@ -1014,7 +1021,6 @@ export const CategoryDetail: React.FC = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'default' | 'priceAsc' | 'priceDesc'>('default');
-  const [localLoading, setLocalLoading] = useState(false);
   const [activeTypeTab, setActiveTypeTab] = useState<string>('all');
 
   // Sync / Reset custom sub-tab filter on subcategory change
@@ -1074,8 +1080,9 @@ export const CategoryDetail: React.FC = () => {
     }, 4500);
   };
 
-  // 3D Tilt interactivity handlers
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  // 3D Tilt interactivity handlers (desktop hover pointers only to prevent mobile touch reflows)
+  const handleMouseMove = React.useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
     const card = e.currentTarget;
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -1084,34 +1091,20 @@ export const CategoryDetail: React.FC = () => {
     const xc = (x / rect.width) - 0.5;
     const yc = (y / rect.height) - 0.5;
 
-    // rotation constraints (maximum 12 degrees)
-    const rotateX = yc * -12;
-    const rotateY = xc * 12;
+    const rotateX = yc * -10;
+    const rotateY = xc * 10;
 
-    const glowType = card.dataset.glowColor || 'amber';
-    let rgbGlow = '245, 158, 11'; // amber
-    if (glowType === 'cyan') rgbGlow = '6, 182, 212';
-    else if (glowType === 'rose') rgbGlow = '244, 63, 94';
-    else if (glowType === 'emerald') rgbGlow = '16, 185, 129';
-    else if (glowType === 'red') rgbGlow = '239, 68, 68';
-    else if (glowType === 'indigo') rgbGlow = '99, 102, 241';
-    else if (glowType === 'sky') rgbGlow = '14, 165, 233';
-
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.025, 1.025, 1.025)`;
-    card.style.transition = 'transform 0.08s ease-out, box-shadow 0.08s ease-out, border-color 0.2s';
-    card.style.boxShadow = `${xc * -12}px ${yc * -12}px 25px rgba(${rgbGlow}, 0.08), 0 10px 30px rgba(0, 0, 0, 0.45)`;
-    card.style.borderColor = `rgba(${rgbGlow}, 0.35)`;
+    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+    card.style.transition = 'transform 0.08s ease-out, border-color 0.2s';
     card.style.zIndex = '10';
-  };
+  }, []);
 
-  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMouseLeave = React.useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const card = e.currentTarget;
     card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-    card.style.transition = 'transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.4s ease, border-color 0.2s';
-    card.style.boxShadow = '';
-    card.style.borderColor = '';
+    card.style.transition = 'transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.2s';
     card.style.zIndex = '';
-  };
+  }, []);
 
   const handleShareProduct = (e: React.MouseEvent, productId: string, productName: string) => {
     e.stopPropagation(); // Prevent opening purchase modal
@@ -1152,15 +1145,6 @@ export const CategoryDetail: React.FC = () => {
       document.body.removeChild(textArea);
     }
   };
-
-  // Trigger brief local skeleton fade on filter switches
-  useEffect(() => {
-    setLocalLoading(true);
-    const timer = setTimeout(() => {
-      setLocalLoading(false);
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [selectedCategory, selectedSubcategory]);
 
   // Auto-select first subcategory tab when entering any section (بدون قائمة الكل)
   useEffect(() => {
@@ -1413,30 +1397,30 @@ export const CategoryDetail: React.FC = () => {
     return [];
   };
 
-  const tabs = getSubcategoriesTabs();
-  const showSkeleton = isLoading || localLoading;
+  const tabs = React.useMemo(() => getSubcategoriesTabs(), [selectedCategory]);
+  const showSkeleton = isLoading;
 
   return (
-    <div id="buma-category-view" className="space-y-8 pb-16 text-right animate-fade-in text-slate-100">
+    <div id="buma-category-view" className="space-y-2 sm:space-y-4 pb-6 sm:pb-10 text-right animate-fade-in text-slate-100">
       
       {/* Top back navigation and Section Title bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-900/40 p-4 sm:p-5 rounded-2xl border border-white/5 backdrop-blur-md font-sans">
-        <div className="flex items-center gap-3 text-right">
-          <div className="p-2 w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center shrink-0 border border-amber-500/10">
+      <div className="flex flex-row items-center justify-between gap-2 bg-slate-900/60 p-2 sm:p-4 rounded-xl sm:rounded-2xl border border-white/5 backdrop-blur-sm font-sans">
+        <div className="flex items-center gap-2 text-right min-w-0">
+          <div className="p-1 w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-amber-500/10 flex items-center justify-center shrink-0 border border-amber-500/10">
             {header.icon}
           </div>
-          <div>
-            <h1 className="text-sm sm:text-base font-black text-white">{header.title}</h1>
-            <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5">{header.subtitle}</p>
+          <div className="min-w-0">
+            <h1 className="text-xs sm:text-base font-black text-white truncate">{header.title}</h1>
+            <p className="text-[10px] sm:text-xs text-slate-400 mt-0.5 line-clamp-1">{header.subtitle}</p>
           </div>
         </div>
         
         <button
           onClick={() => navigateTo('home')}
-          className="w-full sm:w-auto px-4 py-2.5 bg-gradient-to-l from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-[#05091a] font-extrabold rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-amber-500/10 transition-all duration-200 hover:-translate-x-1 active:scale-95"
+          className="h-8 sm:h-9 px-2.5 sm:px-3.5 bg-gradient-to-l from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-[#05091a] font-extrabold rounded-xl text-xs flex items-center justify-center gap-1 cursor-pointer shadow-lg shadow-amber-500/10 transition-all duration-200 hover:-translate-x-1 active:scale-95 shrink-0"
         >
           <span>الرجوع للرئيسية 📱</span>
-          <CornerDownLeft size={14} className="stroke-[3]" />
+          <CornerDownLeft size={12} className="stroke-[3]" />
         </button>
       </div>
 
@@ -1460,11 +1444,11 @@ export const CategoryDetail: React.FC = () => {
         <>
       {/* Dynamic Subcategory Filter Tabs inside catalog display */}
       {tabs.length > 0 && (
-        <div className="space-y-2.5">
-          <span className="block text-xs font-semibold text-slate-400">
+        <div className="space-y-1">
+          <span className="block text-[10px] sm:text-[11px] font-semibold text-slate-400">
             تصفية فرعية لسرعة الشحن والطلب:
           </span>
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
             {tabs.map((tab) => {
               const isActive = selectedSubcategory === tab.subId;
               const displayLabel = tab.subId ? getSubLabel(tab.subId) : tab.label;
@@ -1472,7 +1456,7 @@ export const CategoryDetail: React.FC = () => {
                 <button
                   key={tab.id}
                   onClick={() => navigateTo('category', selectedCategory, tab.subId)}
-                  className={`px-4 py-2 rounded-xl text-xs font-black whitespace-nowrap transition-all border shrink-0 cursor-pointer ${
+                  className={`h-[30px] sm:h-8 px-2 sm:px-3 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-black whitespace-nowrap transition-all border shrink-0 cursor-pointer flex items-center justify-center ${
                     isActive
                       ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-md shadow-amber-500/15 font-black'
                       : 'bg-[#0d143c]/50 text-slate-300 border-white/5 hover:bg-white/5'
@@ -1488,8 +1472,8 @@ export const CategoryDetail: React.FC = () => {
 
       {/* Dynamic Subcategories Sub-Tabs Selector inside any subcategory */}
       {availableTypeTabs.length > 0 && (
-        <div className="flex justify-center my-6 animate-fade-in">
-          <div className="bg-[#0a102e]/70 border border-white/10 backdrop-blur-md p-1 rounded-2xl flex items-center flex-wrap justify-center max-w-lg w-full shadow-inner gap-1">
+        <div className="flex justify-center my-2 sm:my-3.5 animate-fade-in">
+          <div className="bg-[#0a102e]/70 border border-white/10 backdrop-blur-md p-1 rounded-xl sm:rounded-2xl flex items-center flex-wrap justify-center max-w-lg w-full shadow-inner gap-1">
             {availableTypeTabs.map((tab) => {
               const isActive = activeTypeTab === tab || (selectedSubcategory === 'mobile_game_ludo' && (
                 (tab === 'ذهب يلا لودو 🪙' && (activeTypeTab === 'ذهب يلا لودو 🪙' || activeTypeTab === 'gold')) ||
@@ -1507,7 +1491,7 @@ export const CategoryDetail: React.FC = () => {
                   onClick={() => {
                     setActiveTypeTab(activeTypeTab === tab ? 'all' : tab);
                   }}
-                  className={`px-5 py-2.5 text-xs font-black rounded-xl transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shrink-0 ${
+                  className={`h-[30px] sm:h-8 px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-black rounded-lg sm:rounded-xl transition-all duration-300 flex items-center justify-center gap-1 cursor-pointer shrink-0 ${
                     isActive
                       ? activeColorClass
                       : 'text-slate-400 hover:text-white hover:bg-white/5'
@@ -1523,16 +1507,16 @@ export const CategoryDetail: React.FC = () => {
 
       {/* Product Display Cards list */}
       {showSkeleton ? (
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 md:gap-4">
           <CardSkeleton />
           <CardSkeleton />
           <CardSkeleton />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="p-12 text-center bg-[#0d143c]/25 rounded-3xl border border-white/8 max-w-lg mx-auto space-y-4 font-sans shadow-2xl">
+        <div className="p-8 text-center bg-[#0d143c]/25 rounded-2xl border border-white/8 max-w-md mx-auto space-y-3 font-sans shadow-2xl">
           {searchQuery.trim() ? (
             <>
-              <span className="text-3xl block">🏜️</span>
+              <span className="text-2xl block">🏜️</span>
               <h4 className="font-extrabold text-white text-sm">عذراً، لم نجد أي نتائج متطابقة للبحث!</h4>
               <p className="text-xs text-slate-400">
                 جرب تعديل كلمات البحث لتجد حزم الألعاب شحن فوري أو تواصل مع الدعم الفني لمساعدتك.
@@ -1541,14 +1525,14 @@ export const CategoryDetail: React.FC = () => {
                 onClick={() => {
                   setSearchQuery('');
                 }}
-                className="glass-btn-primary text-slate-950 font-black py-2 px-5 text-xs rounded-xl transition-all cursor-pointer mt-2"
+                className="glass-btn-primary text-slate-950 font-black py-1.5 px-4 text-xs rounded-xl transition-all cursor-pointer mt-1.5"
               >
                 إعادة تعيين البحث
               </button>
             </>
           ) : (
             <>
-              <span className="text-3xl block animate-bounce">⏳</span>
+              <span className="text-2xl block animate-bounce">⏳</span>
               <h4 className="font-extrabold text-amber-500 text-sm">يتوفر هذا المنتج قريباً جداً بثوانٍ! ✨</h4>
               <p className="text-xs text-slate-300 leading-relaxed">
                 ترقبوا توفير هذه الخدمة بأقوى العروض الحصرية وبشكل تلقائي فوري وسلس عبر نيو فون 📱🔥
@@ -1557,7 +1541,7 @@ export const CategoryDetail: React.FC = () => {
                 onClick={() => {
                   navigateTo('category', selectedCategory, null);
                 }}
-                className="glass-btn-primary text-slate-950 font-black py-2 px-5 text-xs rounded-xl transition-all cursor-pointer mt-2"
+                className="glass-btn-primary text-slate-950 font-black py-1.5 px-4 text-xs rounded-xl transition-all cursor-pointer mt-1.5"
               >
                 تصفح باقي الخدمات المتاحة
               </button>
@@ -1579,31 +1563,33 @@ export const CategoryDetail: React.FC = () => {
 
           if (isGlassGrid) {
             return (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-3.5 cv-auto">
                 {filtered.map((product) => {
                   if (product.displayStyle === 'image_only') {
                      return (
                       <div
                         key={product.id}
-                        className="col-span-2 sm:col-span-2 lg:col-span-2 group relative cursor-default overflow-hidden rounded-3xl border border-white/15 bg-[#05091e]/45 backdrop-blur-xl h-32 sm:h-36 w-full flex flex-col items-center justify-between transition-all duration-300 shadow-2xl text-center font-sans"
+                        className="col-span-1 sm:col-span-2 lg:col-span-2 group relative cursor-default overflow-hidden rounded-xl sm:rounded-2xl border border-white/15 bg-[#05091e]/75 h-24 sm:h-28 w-full flex flex-col items-center justify-between transition-colors duration-200 shadow-lg text-center font-sans"
                       >
                         <img
                           src={product.image}
                           alt={product.name}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
-                          className="absolute inset-0 w-full h-full object-cover transition-all duration-550 filter brightness-[0.85] contrast-[1.05]"
+                          className="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 filter brightness-[0.85] contrast-[1.05]"
                         />
                         {/* Glassmorphic shiny overlay */}
-                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-900/40 to-transparent p-4 text-right flex flex-col justify-end min-h-[50%] pointer-events-none transition-all">
-                          <h4 className="font-extrabold text-white text-sm sm:text-base line-clamp-1 mb-1">
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-900/40 to-transparent p-2 sm:p-3 text-right flex flex-col justify-end min-h-[50%] pointer-events-none">
+                          <h4 className="font-extrabold text-white text-[11px] sm:text-sm line-clamp-1 mb-0.5">
                             {product.name}
                           </h4>
-                          <span className="text-xs font-black text-amber-400 flex items-center gap-1 justify-end">
+                          <span className="text-[10px] sm:text-[11px] font-black text-amber-400 flex items-center gap-1 justify-end">
                             <span>{product.price.toLocaleString()} {product.currency}</span>
                             <span>⚡</span>
                           </span>
                         </div>
-                        <div className="absolute inset-0 border-2 border-white/5 rounded-3xl transition-colors pointer-events-none" />
+                        <div className="absolute inset-0 border-2 border-white/5 rounded-xl sm:rounded-2xl transition-colors pointer-events-none" />
                       </div>
                     );
                   }
@@ -1612,17 +1598,19 @@ export const CategoryDetail: React.FC = () => {
                     return (
                       <div
                         key={product.id}
-                        className="col-span-2 sm:col-span-2 lg:col-span-2 group relative overflow-hidden border border-amber-500/30 rounded-3xl p-4 bg-gradient-to-l from-[#0c0f2a] via-[#07091f] to-[#040614] shadow-[0_0_20px_rgba(245,158,11,0.15)] transition-all duration-300 flex flex-row items-center justify-between gap-4 text-right cursor-default"
+                        className="col-span-1 sm:col-span-2 lg:col-span-2 group relative overflow-hidden border border-amber-500/30 rounded-xl sm:rounded-2xl p-2 sm:p-3 bg-gradient-to-l from-[#0c0f2a] via-[#07091f] to-[#040614] shadow-lg transition-colors duration-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 text-right cursor-default"
                       >
-                        <div className="absolute -top-16 -left-16 w-32 h-32 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-500 opacity-20 blur-2xl pointer-events-none" />
+                        <div className="absolute -top-16 -left-16 w-28 h-28 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-50 opacity-20 blur-2xl pointer-events-none" />
                         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none" />
 
                         {/* Right side: Image & Name */}
-                        <div className="flex items-center gap-3.5 relative z-10 text-right">
-                          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-amber-400/40 shrink-0 relative shadow-lg bg-[#090d23]">
+                        <div className="flex items-center gap-2 relative z-10 text-right">
+                          <div className="w-9 h-9 sm:w-13 sm:h-13 rounded-full overflow-hidden border-2 border-amber-400/40 shrink-0 relative shadow-lg bg-[#090d23]">
                             <img
                               src={product.image}
                               alt={product.name}
+                              loading="lazy"
+                              decoding="async"
                               referrerPolicy="no-referrer"
                               className="w-full h-full object-cover"
                             />
@@ -1631,11 +1619,11 @@ export const CategoryDetail: React.FC = () => {
                             </div>
                           </div>
 
-                          <div className="flex flex-col justify-center text-right">
+                          <div className="flex flex-col justify-center text-right min-w-0">
                             <span className="text-[8px] font-black text-amber-400 tracking-wider mb-0.5">
                               VIP PREMIUM 👑
                             </span>
-                            <h4 className="font-sans font-black text-white text-xs sm:text-sm line-clamp-1 tracking-tight font-sans">
+                            <h4 className="font-sans font-black text-white text-[11px] sm:text-sm line-clamp-1 tracking-tight">
                               {product.name}
                             </h4>
                             <span className="text-[9px] sm:text-[10px] text-slate-300 font-semibold mt-0.5 line-clamp-1">
@@ -1645,12 +1633,14 @@ export const CategoryDetail: React.FC = () => {
                         </div>
 
                         {/* Left side: Price & Action */}
-                        <div className="flex flex-col items-end justify-center shrink-0 border-r border-white/10 pr-4 min-w-[100px] relative z-10 h-full text-right">
-                          <span className="text-[9px] text-slate-400 font-bold block mb-0.5">سعر العرض</span>
-                          <span className="text-xs sm:text-sm font-black text-amber-500 font-sans block tracking-wider">
-                            {product.price.toLocaleString()} {product.currency}
-                          </span>
-                          <div className="mt-2 text-[9px] font-bold text-slate-400 bg-white/5 border border-white/10 py-1 px-2.5 rounded-lg flex items-center justify-center gap-1 select-none">
+                        <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center shrink-0 border-t sm:border-t-0 sm:border-r border-white/10 pt-1.5 sm:pt-0 sm:pr-3 sm:min-w-[90px] relative z-10 text-right">
+                          <div>
+                            <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block">سعر العرض</span>
+                            <span className="text-[11px] sm:text-sm font-black text-amber-500 font-sans block tracking-wider">
+                              {product.price.toLocaleString()} {product.currency}
+                            </span>
+                          </div>
+                          <div className="text-[9px] font-bold text-slate-400 bg-white/5 border border-white/10 py-0.5 px-1.5 rounded-lg flex items-center justify-center gap-1 select-none">
                             <span>متوفر للعرض</span>
                             <span>📱</span>
                           </div>
@@ -1750,44 +1740,44 @@ export const CategoryDetail: React.FC = () => {
                       onMouseMove={handleMouseMove}
                       onMouseLeave={handleMouseLeave}
                       data-glow-color={glowColor}
-                      className={`group relative overflow-hidden border border-white/8 rounded-3xl p-5 bg-[#090e2d]/40 backdrop-blur-xl cursor-default text-center flex flex-col justify-between min-h-[210px] sm:min-h-[230px] ${borderHoverClass}`}
+                      className={`group relative overflow-hidden border border-white/10 rounded-xl sm:rounded-2xl p-2 sm:p-3.5 bg-[#090e2d]/75 cursor-default text-center flex flex-col justify-between min-h-[125px] sm:min-h-[165px] will-change-transform ${borderHoverClass}`}
                     >
                       {/* Glowing decorative background orb */}
-                      <div className={`absolute -top-12 -right-12 w-28 h-28 rounded-full blur-2xl transition-colors duration-500 pointer-events-none ${glowColorClass}`} />
+                      <div className={`absolute -top-10 -right-10 w-24 h-24 rounded-full blur-2xl transition-colors duration-300 pointer-events-none ${glowColorClass}`} />
                       
                       {/* Floating sale badges */}
                       {product.isHot && (
-                        <div className="absolute top-4 left-4 z-20 flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                          <div className="bg-gradient-to-l from-rose-600 to-amber-600 text-white font-black text-[8px] sm:text-[9px] px-2 py-1 rounded-md flex items-center gap-1 shadow-md">
-                            <Flame size={10} className="fill-white" />
+                        <div className="absolute top-1.5 left-1.5 z-20 flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                          <div className="bg-gradient-to-l from-rose-600 to-amber-600 text-white font-black text-[8px] px-1.5 py-0.5 rounded-md flex items-center gap-0.5 shadow-md">
+                            <Flame size={9} className="fill-white" />
                             <span>مميز 🔥</span>
                           </div>
                         </div>
                       )}
 
                       {/* Main Content Area */}
-                      <div className="flex-1 flex flex-col items-center justify-center pt-3 pb-4">
+                      <div className="flex-1 flex flex-col items-center justify-center pt-1 pb-1.5 sm:pt-2 sm:pb-2.5">
                         {/* Package Core Value in massive typography */}
-                        <span className="text-3xl sm:text-4xl font-black block tracking-tight bg-gradient-to-b from-white via-slate-100 to-slate-200 bg-clip-text text-transparent font-sans">
+                        <span className="text-xl sm:text-3xl font-black block tracking-tight bg-gradient-to-b from-white via-slate-100 to-slate-200 bg-clip-text text-transparent font-sans">
                           {parsed.amount}
                         </span>
                         
                         {/* Elegant category-styled micro badge */}
-                        <span className={`text-[10px] font-black tracking-wider px-2.5 py-1 rounded-full mt-2.5 inline-flex items-center gap-1.5 ${badgeClass}`}>
+                        <span className={`text-[9px] sm:text-[10px] font-black tracking-wider px-2 py-0.5 rounded-full mt-1 inline-flex items-center gap-1 ${badgeClass}`}>
                           <span>{iconLabel}</span>
                           <span>{parsed.unit}</span>
                         </span>
                       </div>
 
                       {/* Footer Section containing prices */}
-                      <div className="border-t border-white/8 pt-3 mt-auto">
-                        <span className="text-[10px] text-slate-400 leading-none block mb-1">السعر المخفض:</span>
-                        <span className="text-sm sm:text-base font-black text-amber-500 font-sans block">
+                      <div className="border-t border-white/8 pt-1.5 mt-auto">
+                        <span className="text-[8px] sm:text-[10px] text-slate-400 leading-none block mb-0.5">السعر المخفض:</span>
+                        <span className="text-xs sm:text-sm font-black text-amber-500 font-sans block">
                           {product.price.toLocaleString()} {product.currency}
                         </span>
                         
                         {/* Micro action prompt inside grid */}
-                        <div className="mt-3 text-[10px] font-black tracking-wider text-slate-400 flex items-center justify-center gap-1.5 select-none">
+                        <div className="mt-1 text-[9px] sm:text-[10px] font-black tracking-wider text-slate-400 flex items-center justify-center gap-1 select-none">
                           <span>متوفر للعرض</span>
                           <span>📱</span>
                         </div>
@@ -1799,7 +1789,7 @@ export const CategoryDetail: React.FC = () => {
             );
           } else {
             return (
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6 animate-zoom-in">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3.5 animate-zoom-in cv-auto">
                 {filtered.map((product) => {
                   const subLabel = product.subcategory ? getSubLabel(product.subcategory) : null;
                   
@@ -1836,54 +1826,54 @@ export const CategoryDetail: React.FC = () => {
                       key={product.id}
                       onMouseMove={handleMouseMove}
                       onMouseLeave={handleMouseLeave}
-                      className={`group border border-white/10 rounded-3xl p-4 sm:p-5 bg-gradient-to-b from-[#090e30]/50 to-[#05091e]/45 backdrop-blur-xl shadow-[0_8px_32px_0_rgba(0,0,0,0.37)] flex flex-col relative h-full text-right font-sans transition-all duration-300 transform ${borderHoverClass}`}
+                      className={`group border border-white/10 rounded-xl sm:rounded-2xl p-2 sm:p-3.5 bg-gradient-to-b from-[#090e30]/80 to-[#05091e]/80 shadow-lg flex flex-col relative h-full text-right font-sans transition-[transform,border-color] duration-200 will-change-transform ${borderHoverClass}`}
                     >
                       {/* Ambient background glow orb */}
-                      <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full blur-2xl transition-colors duration-500 pointer-events-none ${glowColorClass}`} />
+                      <div className={`absolute -top-10 -right-10 w-24 h-24 rounded-full blur-2xl transition-colors duration-300 pointer-events-none ${glowColorClass}`} />
 
                       {/* Sale label if Hot banner */}
                       {product.isHot && (
-                        <div className="absolute top-4 left-4 z-10 bg-rose-600 text-white font-black text-[8px] sm:text-[9px] px-2 py-0.5 rounded-md flex items-center gap-1 shadow-sm">
-                          <Flame size={10} className="fill-white" />
+                        <div className="absolute top-2 left-2 z-10 bg-rose-600 text-white font-black text-[8px] px-1.5 py-0.5 rounded-md flex items-center gap-0.5 shadow-sm">
+                          <Flame size={9} className="fill-white" />
                           <span>الأكثر مبيعاً 🔥</span>
                         </div>
                       )}
 
                       {/* Cover image card with elegant glass border */}
-                      <div className="w-full h-28 sm:h-44 rounded-2xl overflow-hidden relative bg-slate-900/40 mb-3 border border-white/8">
+                      <div className="w-full h-20 sm:h-32 rounded-lg sm:rounded-xl overflow-hidden relative bg-slate-900/40 mb-1.5 sm:mb-2 border border-white/8">
                         <LazyImage
                           src={product.image}
                           alt={product.name}
-                          className="w-full h-full object-cover transition-all duration-550 filter brightness-[0.88] contrast-[1.02]"
+                          className="w-full h-full object-cover transition-opacity duration-300 filter brightness-[0.88] contrast-[1.02]"
                         />
                       </div>
 
                       {/* Category name tag */}
-                      <span className={`text-[9px] sm:text-[10px] font-extrabold mb-1.5 self-start px-2 py-0.5 rounded border text-right transition-colors ${badgeClass}`}>
+                      <span className={`text-[9px] font-extrabold mb-1 self-start px-1.5 py-0.5 rounded border text-right transition-colors ${badgeClass}`}>
                         {subLabel || 'نيو فون'}
                       </span>
 
                       {/* Title */}
-                      <h4 className="font-extrabold text-white text-xs sm:text-sm line-clamp-2 mb-1.5 transition-colors h-[32px] sm:h-[40px] overflow-hidden text-right leading-relaxed">
+                      <h4 className="font-extrabold text-white text-xs sm:text-sm line-clamp-2 mb-1 transition-colors h-[28px] sm:h-[36px] overflow-hidden text-right leading-snug">
                         {product.name}
                       </h4>
 
                       {/* Sub text description */}
-                      <p className="text-[10px] sm:text-xs text-slate-350 line-clamp-2 leading-relaxed mb-3 sm:mb-4 text-right">
+                      <p className="text-[10px] sm:text-xs text-slate-350 line-clamp-2 leading-relaxed mb-1.5 sm:mb-2 text-right">
                         {product.description}
                       </p>
 
                       {/* Pricing & actions */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-white/10 mt-auto">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pt-1.5 border-t border-white/10 mt-auto">
                         <div className="flex flex-col text-right">
-                          <span className="text-[9px] text-slate-400 leading-none">تكلفة الخدمة:</span>
-                          <span className="text-[11px] sm:text-sm font-black text-amber-400 pt-0.5 sm:pt-1 font-sans">
+                          <span className="text-[8px] sm:text-[9px] text-slate-400 leading-none">تكلفة الخدمة:</span>
+                          <span className="text-[11px] sm:text-sm font-black text-amber-400 pt-0.5 font-sans">
                             {product.price.toLocaleString()} {product.currency}
                           </span>
                         </div>
                         
-                        <div className="flex items-center gap-1.5 w-full sm:w-auto">
-                          <div className="bg-white/5 text-slate-400 border border-white/5 font-black px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-[10px] sm:text-xs text-center w-full select-none">
+                        <div className="flex items-center gap-1 w-full sm:w-auto">
+                          <div className="bg-white/5 text-slate-400 border border-white/5 font-black h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs flex items-center justify-center w-full select-none">
                             متوفر للعرض والدعم 📱
                           </div>
                         </div>
@@ -1904,11 +1894,11 @@ export const CategoryDetail: React.FC = () => {
       {showScrollTop && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 p-3.5 bg-amber-500 hover:bg-amber-600 hover:scale-110 active:scale-90 text-slate-950 rounded-full shadow-2xl transition-all duration-300 z-40 border border-white/10 cursor-pointer animate-fade-in"
+          className="fixed bottom-5 right-5 p-2.5 sm:p-3 bg-amber-500 hover:bg-amber-600 hover:scale-110 active:scale-90 text-slate-950 rounded-full shadow-2xl transition-all duration-300 z-40 border border-white/10 cursor-pointer animate-fade-in"
           title="العودة لأعلى الصفحة"
           aria-label="الرجوع لأعلى الصفحة"
         >
-          <ArrowUp size={20} className="stroke-[3]" />
+          <ArrowUp size={18} className="stroke-[3]" />
         </button>
       )}
 
@@ -1919,7 +1909,7 @@ export const CategoryDetail: React.FC = () => {
             initial={{ opacity: 0, y: 30, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3.5 bg-slate-950/95 border border-emerald-500/35 text-emerald-300 font-sans text-xs font-black rounded-2xl shadow-2xl shadow-emerald-500/10 min-w-[310px] justify-between backdrop-blur-md"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2.5 bg-slate-950/95 border border-emerald-500/35 text-emerald-300 font-sans text-xs font-black rounded-2xl shadow-2xl shadow-emerald-500/10 min-w-[270px] justify-between backdrop-blur-md"
           >
             <div className="flex items-center gap-2">
               <span className="text-emerald-400 p-1.5 bg-emerald-500/10 rounded-xl">

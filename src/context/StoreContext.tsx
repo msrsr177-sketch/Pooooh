@@ -4,7 +4,7 @@ export const isAdminEmail = (email?: string | null): boolean => ['hmdhadi07@gmai
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Product, CartItem, Order, AdBanner, NotificationItem, CategoryOrderItem, FooterConfig, InvestorStore, WheelSegment, WheelCodeItem, UsedWheelCodeItem } from '../types';
 import { PRODUCTS, AD_BANNERS, CATEGORIES_ORDER } from '../utils/data';
 import { doc, getDoc, setDoc, collection, query, where, onSnapshot, deleteDoc, getDocFromServer } from 'firebase/firestore';
@@ -75,7 +75,7 @@ function autoCorrectProductSubcategory(p: Product): Product {
 }
 
 interface StoreContextType {
-  activePage: string; // 'home' | 'category' | 'history' | 'cart' | 'admin' | 'contact' | 'stores' | 'store-detail'
+  activePage: string; // 'home' | 'category' | 'history' | 'cart' | 'admin' | 'contact' | 'stores' | 'store-detail' | 'profile'
   selectedCategory: string | null;
   selectedSubcategory: string | null;
   currentSearch: string;
@@ -287,9 +287,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isDbQuotaExceeded, setIsDbQuotaExceeded] = useState<boolean>(false);
   const [isAiChatOpen, setIsAiChatOpen] = useState<boolean>(false);
 
-  const toggleAiChat = (open?: boolean) => {
+  const toggleAiChat = useCallback((open?: boolean) => {
     setIsAiChatOpen((prev) => (open !== undefined ? open : !prev));
-  };
+  }, []);
 
   // Lucky wheel dynamic states
   const [wheelSegments, setWheelSegments] = useState<WheelSegment[]>(() => {
@@ -343,6 +343,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return '#/stores';
     } else if (page === 'store-detail') {
       return `#/stores/${selectedStoreId || ''}`;
+    } else if (page === 'profile') {
+      return '#/profile';
     } else {
       return '#/home';
     }
@@ -664,23 +666,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   });
 
-  // Dynamic Store Data synchronization on boot
+  // Dynamic Store Data synchronization on boot (single cached fetch per auth user UID)
+  const fetchedStoreConfigUidRef = useRef<string | undefined>(undefined);
   useEffect(() => {
-    async function testConnection() {
-      try {
-        await getDocFromServer(doc(db, 'globals', 'store'));
-        console.log("Firestore connection test completed successfully.");
-      } catch (error) {
-        if (error instanceof Error && error.message.includes('the client is offline')) {
-          console.error("Please check your Firebase configuration.");
-        }
-      }
-    }
-    testConnection();
-  }, []);
+    const uidKey = currentUser?.uid || 'anon';
+    if (fetchedStoreConfigUidRef.current === uidKey) return;
+    fetchedStoreConfigUidRef.current = uidKey;
 
-  // Dynamic Store Data synchronization on boot
-  useEffect(() => {
     async function fetchStoreConfiguration() {
       try {
         const storeDocRef = doc(db, 'globals', 'store');
@@ -858,7 +850,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     }
     fetchStoreConfiguration();
-  }, [currentUser]); // Sync up if auth status shifts
+  }, [currentUser?.uid]); // Sync up only if auth user UID shifts
+
+  const productsRef = useRef(products);
+  productsRef.current = products;
+  const activeStateRef = useRef({ activePage, selectedCategory, selectedSubcategory, activeProductDetail });
+  activeStateRef.current = { activePage, selectedCategory, selectedSubcategory, activeProductDetail };
 
   // Handle mobile physical back button and popstate navigation synchronicity
   useEffect(() => {
@@ -872,7 +869,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const state = event.state;
       if (state) {
         if (state.productId) {
-          const found = products.find(p => p.id === state.productId);
+          const found = productsRef.current.find(p => p.id === state.productId);
           setActiveProductDetailState(found || null);
           navigateTo(state.page || 'category', state.category || null, state.subcategory || null, false);
         } else {
@@ -886,12 +883,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
 
     const handleHardwareBackButton = (e: Event) => {
-      if (activeProductDetail) {
+      const { activePage: curPage, activeProductDetail: curDetail } = activeStateRef.current;
+      if (curDetail) {
         setActiveProductDetail(null);
         e.preventDefault();
         return;
       }
-      if (activePage !== 'home') {
+      if (curPage !== 'home') {
         goBack();
         e.preventDefault();
       }
@@ -904,7 +902,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       window.removeEventListener('popstate', handlePopState);
       document.removeEventListener('backbutton', handleHardwareBackButton);
     };
-  }, [activePage, selectedCategory, selectedSubcategory, activeProductDetail, products]);
+  }, []);
 
   // Safe load and save of cart/orders specific to active user
   useEffect(() => {
@@ -967,7 +965,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
 
       if (productId) {
-        const found = products.find(p => p.id === productId);
+        const found = productsRef.current.find(p => p.id === productId);
         if (found) {
           setActivePage('category');
           setSelectedCategory(found.category);
@@ -1003,21 +1001,24 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setActivePage('admin');
         return;
       }
+      if (hash === '#/profile') {
+        setActivePage('profile');
+        return;
+      }
       if (hash === '#/home' || hash === '#/') {
         setActivePage('home');
         return;
       }
     };
 
-    // Delay slightly to ensure store is booted and products list is populated
-    const timer = setTimeout(handleHashChange, 350);
+    const timer = setTimeout(handleHashChange, 50);
 
     window.addEventListener('hashchange', handleHashChange);
     return () => {
       window.removeEventListener('hashchange', handleHashChange);
       clearTimeout(timer);
     };
-  }, [products]);
+  }, []);
 
   // Utility to complete structural updates to Firebase & Local Storage
   const commitStoreState = async (
@@ -1072,9 +1073,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return true;
   };
 
-  // Handle Page Navigation with simulated Skeleton loading
-  const navigateTo = (page: string, category: string | null = null, subcategory: string | null = null, pushHistory = true) => {
-    setIsLoading(true);
+  // Instant Page Navigation using cached state (eliminates artificial 450ms skeleton delay)
+  const navigateTo = useCallback((page: string, category: string | null = null, subcategory: string | null = null, pushHistory = true) => {
     setActivePage(page);
     setSelectedCategory(category);
     const resolvedSubcategory = (page === 'category' && category && !subcategory)
@@ -1082,43 +1082,38 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       : subcategory;
     setSelectedSubcategory(resolvedSubcategory);
     setSidebarOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setIsLoading(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
 
     if (pushHistory) {
       const pageHash = getHashForState(page, category, resolvedSubcategory);
       window.history.pushState({ page, category, subcategory: resolvedSubcategory }, '', pageHash);
     }
-    
-    // Simulate API loading for skeletons
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 450);
-    return () => clearTimeout(timer);
-  };
+  }, []);
 
-  const goBack = () => {
+  const goBack = useCallback(() => {
     if (window.history.state && window.history.state.page && window.history.state.page !== 'home') {
       window.history.back();
     } else {
       navigateTo('home', null, null, true);
     }
-  };
+  }, [navigateTo]);
 
-  const triggerLoading = (duration = 450) => {
+  const triggerLoading = useCallback((duration = 200) => {
     setIsLoading(true);
     const timer = setTimeout(() => {
       setIsLoading(false);
     }, duration);
     return () => clearTimeout(timer);
-  };
+  }, []);
 
-  const setSearch = (search: string) => {
+  const setSearch = useCallback((search: string) => {
     setCurrentSearch(search);
-  };
+  }, []);
 
-  const toggleSidebar = (open?: boolean) => {
+  const toggleSidebar = useCallback((open?: boolean) => {
     setSidebarOpen((prev) => (open !== undefined ? open : !prev));
-  };
+  }, []);
 
   // Cart Methods
   const addToCart = (product: Product, quantity: number, fields?: Record<string, string>) => {
@@ -1738,79 +1733,112 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
+  const contextValue = useMemo(
+    () => ({
+      activePage,
+      selectedCategory,
+      selectedSubcategory,
+      currentSearch,
+      cart,
+      orders,
+      activeProductDetail,
+      sidebarOpen,
+      isLoading,
+      isDbQuotaExceeded,
+      products,
+      adBanners,
+      notifications,
+      categoriesOrder,
+      navigateTo,
+      goBack,
+      setSearch,
+      toggleSidebar,
+      isAiChatOpen,
+      setIsAiChatOpen,
+      toggleAiChat,
+      addToCart,
+      removeFromCart,
+      updateCartQuantity,
+      clearCart,
+      placeOrder,
+      placeCustomOrder,
+      setActiveProductDetail,
+      triggerLoading,
+      customSubcategoryLabels,
+      updateSubcategoryLabel,
+      updateCategoriesOrder,
+      updateProductPrice,
+      updateProduct,
+      addProduct,
+      deleteProduct,
+      applyDiscount,
+      removeDiscount,
+      updateBanner,
+      addBanner,
+      deleteBanner,
+      addNotification,
+      deleteNotification,
+      resetStoreToDefault,
+      footerConfig,
+      updateFooterConfig,
+      featuredAdProductId,
+      updateFeaturedAdProductId,
+      clearProducts,
+      updateOrderStatus,
+      deleteOrder,
+      investorStores,
+      selectedStoreId,
+      setSelectedStoreId,
+      addInvestorStore,
+      updateInvestorStore,
+      deleteInvestorStore,
+      wheelSegments,
+      wheelCodes,
+      usedWheelCodes,
+      updateWheelSegments,
+      addWheelSegment,
+      editWheelSegment,
+      deleteWheelSegment,
+      addWheelCode,
+      deleteWheelCode,
+      useWheelCode,
+      clearUsedWheelCodes,
+    }),
+    [
+      activePage,
+      selectedCategory,
+      selectedSubcategory,
+      currentSearch,
+      cart,
+      orders,
+      activeProductDetail,
+      sidebarOpen,
+      isLoading,
+      isDbQuotaExceeded,
+      products,
+      adBanners,
+      notifications,
+      categoriesOrder,
+      navigateTo,
+      goBack,
+      setSearch,
+      toggleSidebar,
+      isAiChatOpen,
+      toggleAiChat,
+      triggerLoading,
+      customSubcategoryLabels,
+      footerConfig,
+      featuredAdProductId,
+      investorStores,
+      selectedStoreId,
+      wheelSegments,
+      wheelCodes,
+      usedWheelCodes,
+    ]
+  );
+
   return (
-    <StoreContext.Provider
-      value={{
-        activePage,
-        selectedCategory,
-        selectedSubcategory,
-        currentSearch,
-        cart,
-        orders,
-        activeProductDetail,
-        sidebarOpen,
-        isLoading,
-        isDbQuotaExceeded,
-        products,
-        adBanners,
-        notifications,
-        categoriesOrder,
-        navigateTo,
-        goBack,
-        setSearch,
-        toggleSidebar,
-        isAiChatOpen,
-        setIsAiChatOpen,
-        toggleAiChat,
-        addToCart,
-        removeFromCart,
-        updateCartQuantity,
-        clearCart,
-        placeOrder,
-        placeCustomOrder,
-        setActiveProductDetail,
-        triggerLoading,
-        customSubcategoryLabels,
-        updateSubcategoryLabel,
-        updateCategoriesOrder,
-        updateProductPrice,
-        updateProduct,
-        addProduct,
-        deleteProduct,
-        applyDiscount,
-        removeDiscount,
-        updateBanner,
-        addBanner,
-        deleteBanner,
-        addNotification,
-        deleteNotification,
-        resetStoreToDefault,
-        footerConfig,
-        updateFooterConfig,
-        featuredAdProductId,
-        updateFeaturedAdProductId,
-        clearProducts,
-        updateOrderStatus,
-        deleteOrder,
-        investorStores,
-        selectedStoreId,
-        setSelectedStoreId,
-        addInvestorStore,
-        updateInvestorStore,
-        deleteInvestorStore,
-        wheelSegments,
-        wheelCodes,
-        usedWheelCodes,
-        updateWheelSegments,
-        addWheelSegment,
-        editWheelSegment,
-        deleteWheelSegment,
-        addWheelCode,
-        deleteWheelCode,
-        useWheelCode,
-        clearUsedWheelCodes
-      }}
-    >
+    <StoreContext.Provider value={contextValue}>
       {children}
     </StoreContext.Provider>
   );
