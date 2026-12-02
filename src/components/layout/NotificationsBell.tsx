@@ -11,7 +11,9 @@ import {
   isNativePlatform, 
   getNotificationPermission, 
   requestNotificationPermission, 
-  openNativeAppSettings 
+  openNativeAppSettings,
+  subscribeOneSignalPermissionChange,
+  ONESIGNAL_PERMISSION_GRANTED_EVENT
 } from '../../utils/notificationsHelper';
 
 export const NotificationsBell: React.FC = () => {
@@ -23,13 +25,21 @@ export const NotificationsBell: React.FC = () => {
   const [permission, setPermission] = useState<string>('default');
   const [isInIframe, setIsInIframe] = useState<boolean>(false);
 
-  // Set initial unread count based on notifications length on mount
+  // Check OneSignal / native permission status and listen for updates
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const isFrame = window.self !== window.top && !isNativePlatform();
-      setIsInIframe(isFrame);
+    if (typeof window === 'undefined') return;
+    const isFrame = window.self !== window.top && !isNativePlatform();
+    setIsInIframe(isFrame);
+    if (window.__oneSignalReady && window.OneSignal?.Notifications?.permission) {
+      setPermission('granted');
+    } else {
       getNotificationPermission().then(setPermission);
     }
+
+    const unsubscribe = subscribeOneSignalPermissionChange((granted) => {
+      if (granted) setPermission('granted');
+    });
+    return unsubscribe;
   }, [isOpen]);
 
   // Set initial unread count based on notifications length on mount
@@ -77,9 +87,21 @@ export const NotificationsBell: React.FC = () => {
     }
 
     try {
-      const res = await requestNotificationPermission();
-      setPermission(res);
-      if (res === 'granted') {
+      let granted = false;
+      if (window.__oneSignalReady && window.OneSignal?.Notifications) {
+        await window.OneSignal.Notifications.requestPermission();
+        granted =
+          Boolean(window.OneSignal.Notifications.permission) ||
+          ('Notification' in window && window.Notification.permission === 'granted');
+        setPermission(granted ? 'granted' : window.Notification.permission);
+      } else {
+        const res = await requestNotificationPermission();
+        setPermission(res);
+        granted = Boolean(window.__oneSignalReady && window.OneSignal?.Notifications?.permission) || res === 'granted';
+      }
+
+      if (granted) {
+        window.dispatchEvent(new CustomEvent(ONESIGNAL_PERMISSION_GRANTED_EVENT));
         try {
           new window.Notification("📱 نيو فون - تم تفعيل الإشعارات!", {
             body: "تم تفعيل التنبيهات الفورية للعروض والخدمات مباشرة على جهازك! 🚀",

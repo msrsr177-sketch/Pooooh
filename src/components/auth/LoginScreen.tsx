@@ -72,15 +72,6 @@ export const LoginScreen: React.FC = () => {
     return true;
   };
 
-  // Request notification permissions immediately on mount
-  React.useEffect(() => {
-    if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'default') {
-      window.Notification.requestPermission().catch(err => {
-        console.warn('Notification permission request skipped on mount:', err);
-      });
-    }
-  }, []);
-
   const handleResetPassword = async () => {
     if (!email.trim()) {
       setErrorMsg('الرجاء كتابة البريد الإلكتروني الخاص بك أولاً في الحقل المخصص.');
@@ -119,10 +110,6 @@ export const LoginScreen: React.FC = () => {
       } else {
         await signIn(email.trim(), password);
       }
-      // Immediate permission trigger on successful login/sign up
-      if (typeof window !== 'undefined' && 'Notification' in window) {
-        window.Notification.requestPermission().catch((err) => console.warn(err));
-      }
     } catch (err: any) {
       console.warn('Auth submit notice:', err?.code || err?.message);
       let readableError = 'خطأ أثناء تسجيل الدخول أو التسجيل. يرجى مراجعة البيانات المدخلة.';
@@ -159,10 +146,6 @@ export const LoginScreen: React.FC = () => {
     setLoading(true);
     try {
       await signInAsGuest();
-      // Immediate permission trigger on successful guest login
-      if (typeof window !== 'undefined' && 'Notification' in window) {
-        window.Notification.requestPermission().catch((err) => console.warn(err));
-      }
     } catch (err: any) {
       console.warn('Guest login notice:', err?.code || err?.message);
       if (err.code === 'auth/operation-not-allowed') {

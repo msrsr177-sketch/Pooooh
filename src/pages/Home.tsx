@@ -47,7 +47,9 @@ import {
   getNotificationPermission, 
   requestNotificationPermission as nativeRequestNotif, 
   showLocalNotification,
-  openNativeAppSettings 
+  openNativeAppSettings,
+  subscribeOneSignalPermissionChange,
+  ONESIGNAL_PERMISSION_GRANTED_EVENT
 } from '../utils/notificationsHelper';
 
 // Icon resolver helper for customizable quick navigation tabs (14px-16px proportional sizing)
@@ -162,9 +164,9 @@ export const Home: React.FC = React.memo(() => {
   // Notification states
   const [notifPermission, setNotifPermission] = useState<string>('default');
   const [showNotifBanner, setShowNotifBanner] = useState<boolean>(false);
+  const [notifSuccessMsg, setNotifSuccessMsg] = useState<string | null>(null);
   const [isInIframe, setIsInIframe] = useState<boolean>(false);
   const [showNotifGuidanceModal, setShowNotifGuidanceModal] = useState<boolean>(false);
-  const [notifDebugMsg, setNotifDebugMsg] = useState<string>('');
 
   // Reset index if the length of activeSliderBanners changes
   useEffect(() => {
@@ -180,38 +182,56 @@ export const Home: React.FC = React.memo(() => {
     return () => clearInterval(timer);
   }, [activeSliderBanners.length]);
 
-  // Check and automatic prompt for notifications on mount
+  // Check OneSignal / native notification permission status and listen for changes
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const isFrame = window.self !== window.top && !isNativePlatform();
+    setIsInIframe(isFrame);
+
+    let active = true;
+
+    const initPermissions = async () => {
+      const oneSignalGranted = Boolean(window.__oneSignalReady && window.OneSignal?.Notifications?.permission);
+      if (oneSignalGranted) {
+        if (!active) return;
+        setNotifPermission('granted');
+        setShowNotifBanner(false);
+        return;
+      }
+
+      const perm = await getNotificationPermission();
+      if (!active) return;
+      setNotifPermission(perm);
+      setShowNotifBanner(perm !== 'granted');
+    };
+
+    initPermissions();
+
+    const unsubscribe = subscribeOneSignalPermissionChange((granted) => {
+      if (!active) return;
+      if (granted) {
+        setNotifPermission('granted');
+        setShowNotifBanner(false);
+        setShowNotifGuidanceModal(false);
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  const showActivationSuccess = useCallback(() => {
+    setShowNotifBanner(false);
+    setNotifPermission('granted');
+    setNotifSuccessMsg('تم تفعيل الإشعارات بنجاح! ستصلك التنبيهات والعروض الحصرية أولاً بأول 🎉');
     if (typeof window !== 'undefined') {
-      const isFrame = window.self !== window.top && !isNativePlatform();
-      setIsInIframe(isFrame);
-
-      const initPermissions = async () => {
-        const perm = await getNotificationPermission();
-        setNotifPermission(perm);
-        
-        // Show banner always if not granted
-        if (perm !== 'granted') {
-          setShowNotifBanner(true);
-        }
-
-        // Auto request on load (if supported, not granted, and not in blocked iframe)
-        if (perm === 'default' && !isFrame) {
-          try {
-            const status = await nativeRequestNotif();
-            setNotifPermission(status);
-            if (status === 'granted') {
-              setShowNotifBanner(false);
-              showLocalNotification("📱 أهلاً بك في نيو فون!", "تم تفعيل الإشعار التلقائي بنجاح! ستصلك أحدث العروض والخصومات فورياً ⚡");
-            }
-          } catch (err) {
-            console.warn('Auto request blocked or failed:', err);
-          }
-        }
-      };
-
-      initPermissions();
+      window.dispatchEvent(new CustomEvent(ONESIGNAL_PERMISSION_GRANTED_EVENT));
     }
+    setTimeout(() => {
+      setNotifSuccessMsg(null);
+    }, 5500);
   }, []);
 
   const handleRequestNotifPermission = async () => {
@@ -220,9 +240,6 @@ export const Home: React.FC = React.memo(() => {
     // Direct redirection logic if on APK platform
     if (isNativePlatform()) {
       const currentPerm = await getNotificationPermission();
-      
-      // If user has already blocked notifications in app settings, Android locks the runtime dialog.
-      // Launch settings directly or open instructions.
       if (currentPerm === 'denied') {
         const opened = openNativeAppSettings();
         if (!opened) {
@@ -235,10 +252,9 @@ export const Home: React.FC = React.memo(() => {
         const res = await nativeRequestNotif();
         setNotifPermission(res);
         if (res === 'granted') {
-          setShowNotifBanner(false);
+          showActivationSuccess();
           showLocalNotification("📱 نيو فون - تم التفعيل!", "تهانينا! الإشعارات نشطة الآن لاستقبال العروض والشحنات في ثوانٍ معدودة. 🎉");
         } else {
-          // If denied, trigger application details settings page directly
           const opened = openNativeAppSettings();
           if (!opened) {
             setShowNotifGuidanceModal(true);
@@ -254,18 +270,28 @@ export const Home: React.FC = React.memo(() => {
       return;
     }
 
-    // Standard browsers: request permission + extract & store FCM token
+    // Standard browsers: trigger OneSignal v16 Web Push permission prompt (with preview fallback)
     try {
-      const res = await nativeRequestNotif();
-      setNotifPermission(res);
-      if (res === 'granted') {
-        setShowNotifBanner(false);
+      let isGranted = false;
+      if (window.__oneSignalReady && window.OneSignal?.Notifications) {
+        await window.OneSignal.Notifications.requestPermission();
+        isGranted =
+          Boolean(window.OneSignal.Notifications.permission) ||
+          ('Notification' in window && window.Notification.permission === 'granted');
+      } else {
+        const res = await nativeRequestNotif();
+        isGranted = Boolean(window.__oneSignalReady && window.OneSignal?.Notifications?.permission) || res === 'granted';
+      }
+
+      if (isGranted) {
+        showActivationSuccess();
         showLocalNotification("📱 نيو فون - تم التفعيل!", "تهانينا! الإشعارات نشطة الآن لاستقبال العروض والشحنات في ثوانٍ معدودة. 🎉");
       } else {
+        setNotifPermission('Notification' in window ? window.Notification.permission : 'default');
         setShowNotifGuidanceModal(true);
       }
     } catch (err) {
-      console.error('Permission request failed:', err);
+      console.error('OneSignal permission request failed:', err);
       setShowNotifGuidanceModal(true);
     }
   };
@@ -476,8 +502,32 @@ export const Home: React.FC = React.memo(() => {
         </div>
       </div>
 
+      {/* NOTIFICATION ACTIVATION SUCCESS MESSAGE */}
+      {notifSuccessMsg && (
+        <div
+          id="newphone-notification-success"
+          className="rounded-xl sm:rounded-2xl p-2.5 sm:p-3 mb-3 sm:mb-4 bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 shadow-md flex items-center justify-between gap-2.5 animate-fade-in"
+          dir="rtl"
+        >
+          <div className="flex items-center gap-2 text-right min-w-0 flex-1">
+            <ShieldCheck size={16} className="text-emerald-400 shrink-0" />
+            <p className="text-[12px] font-bold leading-snug text-emerald-100">
+              {notifSuccessMsg}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setNotifSuccessMsg(null)}
+            className="p-1 text-emerald-300/80 hover:text-white rounded-lg cursor-pointer shrink-0"
+            aria-label="إغلاق"
+          >
+            <X size={15} />
+          </button>
+        </div>
+      )}
+
       {/* NOTIFICATION PERMISSION BANNER (Single concise line + button) */}
-      {showNotifBanner && (
+      {showNotifBanner && !notifSuccessMsg && (
         <div 
           id="newphone-notification-banner" 
           className="relative overflow-hidden rounded-xl sm:rounded-2xl p-2.5 sm:p-3 mb-3 sm:mb-4 bg-gradient-to-l from-[#3b0615] via-[#24040e] to-[#140207] border border-rose-500/30 shadow-md flex items-center justify-between gap-2.5 animate-fade-in"
@@ -744,13 +794,7 @@ export const Home: React.FC = React.memo(() => {
                 <button
                   onClick={async () => {
                     setShowNotifGuidanceModal(false);
-                    try {
-                      const res = await nativeRequestNotif();
-                      setNotifPermission(res);
-                      if (res === 'granted') {
-                        setShowNotifBanner(false);
-                      }
-                    } catch (_) {}
+                    await handleRequestNotifPermission();
                   }}
                   className="w-full px-5 py-2.5 bg-gradient-to-l from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 text-xs font-black rounded-xl cursor-pointer shadow-lg active:scale-95 transition-all text-center"
                 >

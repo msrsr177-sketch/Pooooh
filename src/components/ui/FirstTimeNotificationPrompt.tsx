@@ -22,7 +22,9 @@ import {
   requestNotificationPermission, 
   showLocalNotification,
   openNativeAppSettings,
-  isNativePlatform
+  isNativePlatform,
+  subscribeOneSignalPermissionChange,
+  ONESIGNAL_PERMISSION_GRANTED_EVENT
 } from '../../utils/notificationsHelper';
 import { useAuth } from '../../context/AuthContext';
 
@@ -38,9 +40,18 @@ export const FirstTimeNotificationPrompt: React.FC = () => {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let active = true;
+
     const checkAndPrompt = async () => {
       try {
+        if (window.__oneSignalReady && window.OneSignal?.Notifications?.permission) {
+          if (active) setPermissionState('granted');
+          return;
+        }
+
         const currentPerm = await getNotificationPermission();
+        if (!active) return;
         setPermissionState(currentPerm);
 
         // If already granted, no need to prompt
@@ -55,29 +66,60 @@ export const FirstTimeNotificationPrompt: React.FC = () => {
         }
 
         // Slight delay (750ms) to ensure smooth initial page rendering before popping up
-        const timer = setTimeout(() => {
-          setIsOpen(true);
+        timer = setTimeout(() => {
+          if (active && !(window.__oneSignalReady && window.OneSignal?.Notifications?.permission)) {
+            setIsOpen(true);
+          }
         }, 750);
-
-        return () => clearTimeout(timer);
       } catch (err) {
         console.warn('Notification permission check warning:', err);
       }
     };
 
     checkAndPrompt();
+
+    const unsubscribe = subscribeOneSignalPermissionChange((granted) => {
+      if (!active) return;
+      if (granted) {
+        setPermissionState('granted');
+        setStatus('success');
+        localStorage.setItem(NOTIF_STORAGE_KEY, 'granted');
+        setTimeout(() => {
+          if (active) setIsOpen(false);
+        }, 1800);
+      }
+    });
+
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+      unsubscribe();
+    };
   }, []);
 
   const handleActivateNotifications = async () => {
     setLoading(true);
     try {
-      // 1. Trigger the native/browser permission request on this direct user click gesture
-      const result = await requestNotificationPermission();
-      setPermissionState(result);
+      let granted = false;
 
-      if (result === 'granted') {
+      if (!isNativePlatform() && typeof window !== 'undefined' && window.__oneSignalReady && window.OneSignal?.Notifications) {
+        await window.OneSignal.Notifications.requestPermission();
+        granted =
+          Boolean(window.OneSignal.Notifications.permission) ||
+          ('Notification' in window && window.Notification.permission === 'granted');
+        setPermissionState(granted ? 'granted' : ('Notification' in window ? window.Notification.permission : 'default'));
+      } else {
+        const result = await requestNotificationPermission();
+        setPermissionState(result);
+        granted = Boolean(typeof window !== 'undefined' && window.__oneSignalReady && window.OneSignal?.Notifications?.permission) || result === 'granted';
+      }
+
+      if (granted) {
         setStatus('success');
         localStorage.setItem(NOTIF_STORAGE_KEY, 'granted');
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent(ONESIGNAL_PERMISSION_GRANTED_EVENT));
+        }
 
         // Haptic feedback if supported on mobile
         if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -87,7 +129,7 @@ export const FirstTimeNotificationPrompt: React.FC = () => {
         }
 
         // Also update AuthContext profile if logged in
-        if (authReqPermission) {
+        if (currentUser && authReqPermission) {
           try {
             await authReqPermission();
           } catch (_) {}
@@ -106,7 +148,6 @@ export const FirstTimeNotificationPrompt: React.FC = () => {
           setIsOpen(false);
         }, 1800);
       } else {
-        // User clicked block or browser blocked the permission
         setStatus('blocked');
         localStorage.setItem(NOTIF_STORAGE_KEY, 'blocked');
       }

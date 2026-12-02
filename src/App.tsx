@@ -12,14 +12,7 @@ import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { Header } from './components/layout/Header';
 import { Sidebar } from './components/layout/Sidebar';
 import { Footer } from './components/layout/Footer';
-import { requestNotificationPermission } from './utils/notificationsHelper';
 import { recordAppVisit } from './utils/analyticsHelper';
-import {
-  subscribeForegroundMessages,
-  syncCachedFcmTokenForUser,
-  ForegroundPushPayload,
-} from './utils/fcmService';
-import { ForegroundPushToast } from './components/ui/ForegroundPushToast';
 
 // Lazy-loaded Screens & Modals (Code Splitting)
 const LoginScreen = lazy(() => import('./components/auth/LoginScreen').then(m => ({ default: m.LoginScreen })));
@@ -49,10 +42,9 @@ const PageLoaderFallback: React.FC = () => (
 );
 
 function StoreAppContent() {
-  const { activePage, isDbQuotaExceeded, isAiChatOpen, navigateTo, setActiveProductDetail, products } = useStore();
+  const { activePage, isDbQuotaExceeded, isAiChatOpen } = useStore();
   const { isSettingsModalOpen } = useTheme();
   const [hasLoadedAiChat, setHasLoadedAiChat] = React.useState(false);
-  const [foregroundToast, setForegroundToast] = React.useState<ForegroundPushPayload | null>(null);
 
   React.useEffect(() => {
     if (isAiChatOpen && !hasLoadedAiChat) {
@@ -63,39 +55,6 @@ function StoreAppContent() {
   React.useEffect(() => {
     recordAppVisit();
   }, []);
-
-  React.useEffect(() => {
-    let unsubscribe = () => {};
-    let dismissTimer: ReturnType<typeof setTimeout> | undefined;
-
-    subscribeForegroundMessages((payload) => {
-      setForegroundToast(payload);
-      if (dismissTimer) clearTimeout(dismissTimer);
-      dismissTimer = setTimeout(() => {
-        setForegroundToast(null);
-      }, 6500);
-    }).then((unsub) => {
-      unsubscribe = unsub;
-    });
-
-    return () => {
-      if (dismissTimer) clearTimeout(dismissTimer);
-      unsubscribe();
-    };
-  }, []);
-
-  const handleForegroundToastAction = React.useCallback((msg: ForegroundPushPayload) => {
-    if (msg.productId) {
-      const found = products.find((p) => p.id === msg.productId);
-      if (found) {
-        setActiveProductDetail(found);
-        return;
-      }
-    }
-    if (msg.category) {
-      navigateTo('category', msg.category);
-    }
-  }, [products, setActiveProductDetail, navigateTo]);
 
   const renderActivePage = () => {
     switch (activePage) {
@@ -170,23 +129,12 @@ function StoreAppContent() {
       {/* Custom footer */}
       <Footer />
 
-      {/* Foreground FCM Push Notification Toast */}
-      <ForegroundPushToast
-        message={foregroundToast}
-        onClose={() => setForegroundToast(null)}
-        onAction={handleForegroundToastAction}
-      />
-
     </div>
   );
 }
 
 function AuthenticatedApp() {
   const { currentUser, authLoading } = useAuth();
-
-  React.useEffect(() => {
-    syncCachedFcmTokenForUser(currentUser?.uid);
-  }, [currentUser?.uid]);
 
   if (authLoading) {
     return (
@@ -226,23 +174,23 @@ function AuthenticatedApp() {
 
 export default function App() {
   React.useEffect(() => {
-    // 1. Request notifications and native audio/vibration permissions immediately on mount
-    requestNotificationPermission().then((status) => {
-      console.log('Notification permission status on mount:', status);
-    }).catch((err) => {
-      console.error('Failed to request notification permission:', err);
-    });
-
-    // 2. Register PWA Service Worker under explicit '/' scope so it never conflicts
-    // with FCM Service Worker (/firebase-messaging-sw.js on '/firebase-cloud-messaging-push-scope')
+    // Unregister legacy FCM / custom sw.js workers so OneSignalSDKWorker.js operates without SW scope conflicts
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' })
-        .then((reg) => {
-          console.log('PWA Service Worker registered successfully:', reg.scope);
-        })
-        .catch((err) => {
-          console.error('Service Worker registration failed:', err);
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        registrations.forEach((reg) => {
+          const scriptUrl =
+            reg.active?.scriptURL ||
+            reg.waiting?.scriptURL ||
+            reg.installing?.scriptURL ||
+            '';
+          if (
+            scriptUrl.endsWith('/sw.js') ||
+            scriptUrl.endsWith('/firebase-messaging-sw.js')
+          ) {
+            reg.unregister().catch(() => {});
+          }
         });
+      }).catch(() => {});
     }
   }, []);
 

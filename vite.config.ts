@@ -22,7 +22,6 @@ export default defineConfig(() => {
         'firebase/app',
         'firebase/auth',
         'firebase/firestore',
-        'firebase/messaging',
         'lucide-react',
         'motion',
       ],
@@ -34,7 +33,7 @@ export default defineConfig(() => {
         output: {
           manualChunks: {
             'react-vendor': ['react', 'react-dom'],
-            firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/messaging'],
+            firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
             lucide: ['lucide-react'],
             motion: ['motion'],
           },

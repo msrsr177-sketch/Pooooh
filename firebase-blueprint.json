@@ -84,19 +84,6 @@
         "lastUpdated": { "type": "string", "format": "date-time" },
         "updatedBy": { "type": "string" }
       }
-    },
-    "FcmToken": {
-      "title": "FcmToken",
-      "description": "Firebase Cloud Messaging device push tokens for web/mobile users and guests",
-      "type": "object",
-      "properties": {
-        "token": { "type": "string", "maxLength": 500 },
-        "userId": { "type": "string", "maxLength": 128 },
-        "userEmail": { "type": "string", "maxLength": 160 },
-        "platform": { "type": "string", "maxLength": 40 },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["token", "userId", "updatedAt"]
     }
   },
   "firestore": {
@@ -123,10 +110,6 @@
     "globals/store": {
       "schema": "StoreConfig",
       "description": "Global store catalog and dynamic configuration document"
-    },
-    "fcm_tokens/{tokenId}": {
-      "schema": "FcmToken",
-      "description": "FCM push notification tokens mapped to userId or guest"
     }
   }
 }

@@ -16,6 +16,30 @@
     />
     <!-- Favicon or app icon -->
     <link rel="icon" type="image/png" href="/logo.png" />
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.__oneSignalReady = false;
+      window.__oneSignalOriginRestricted = false;
+      OneSignalDeferred.push(async function(OneSignal) {
+        var host = window.location.hostname || "";
+        var isPreviewHost = host.endsWith(".run.app") || host.endsWith(".webcontainer.io");
+        if (isPreviewHost) {
+          window.__oneSignalOriginRestricted = true;
+          return;
+        }
+        try {
+          await OneSignal.init({
+            appId: "e0dd3b5e-c60c-4031-952f-8ac07820e03c",
+          });
+          window.__oneSignalReady = true;
+        } catch (err) {
+          window.__oneSignalReady = false;
+          window.__oneSignalOriginRestricted = true;
+          console.warn("OneSignal init skipped for origin:", window.location.origin, err && err.message ? err.message : err);
+        }
+      });
+    </script>
   </head>
   <body class="bg-[#120206] text-slate-100 transition-colors duration-350 min-h-screen">
     <div id="root"></div>
