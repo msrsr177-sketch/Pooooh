@@ -40,104 +40,104 @@ export const Header: React.FC = React.memo(() => {
 
   return (
     <header className="sticky top-0 z-40 bg-[#20030a]/90 backdrop-blur-md border-b border-rose-900/30 shadow-[0_4px_20px_rgba(74,9,23,0.3)] select-none">
-      <div className="max-w-6xl mx-auto px-2 sm:px-4 lg:px-6 h-[44px] sm:h-12 flex items-center justify-between gap-1 sm:gap-2">
+      <div className="max-w-6xl mx-auto px-1.5 sm:px-4 lg:px-6 h-[46px] sm:h-[52px] flex items-center justify-between gap-1 sm:gap-2">
         
         {/* RIGHT SECTION: Menu Toggle Button */}
         <div className="flex items-center shrink-0">
           <button
             id="sidebar-toggle-button"
             onClick={() => toggleSidebar(true)}
-            className="w-8 h-8 flex items-center justify-center text-rose-100 hover:bg-rose-900/30 rounded-lg transition-colors focus:outline-none cursor-pointer"
+            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-rose-100 hover:bg-rose-900/30 rounded-lg transition-colors focus:outline-none cursor-pointer"
             aria-label="افتتاح القائمة الجانبية"
           >
             <Menu size={16} />
           </button>
         </div>
         
-        {/* CENTER / NAVIGATION BUTTONS: ALL THE EXACT SAME SIZE AND UNIFORM STYLING */}
-        <div className="flex-1 flex items-center gap-1 sm:gap-1.5 overflow-x-auto scrollbar-none py-0.5 px-0.5">
+        {/* CENTER / NAVIGATION BUTTONS: COMPACT MEDIUM TYPOGRAPHY WITHOUT EDGE CLIPPING */}
+        <nav className="flex-1 min-w-0 flex items-center gap-1 sm:gap-1.5 overflow-x-auto scrollbar-none py-0.5 px-1">
           
           {/* 1. New Phone (نيو فون) */}
           <button
             onClick={() => navigateTo('home')}
-            className={`h-8 px-2 sm:px-2.5 rounded-lg text-xs font-black transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 shadow-sm ${
+            className={`h-7.5 sm:h-8 px-1.5 sm:px-2.5 rounded-lg text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 ${
               activePage === 'home'
-                ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/60'
-                : 'bg-[#280511]/85 text-rose-200/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
+                ? 'bg-rose-600 text-white border-rose-500 shadow-sm shadow-rose-950/60'
+                : 'bg-[#280511]/85 text-rose-100/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
             }`}
             title="نيو فون - الرئيسية"
           >
-            <Smartphone size={16} className="text-amber-400 shrink-0" />
+            <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
             <span>نيو فون</span>
           </button>
 
           {/* 2. AI Maintenance Technician (صيانة AI) */}
           <button
             onClick={() => toggleAiChat(true)}
-            className={`h-8 px-2 sm:px-2.5 rounded-lg text-xs font-black transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 shadow-sm ${
+            className={`h-7.5 sm:h-8 px-1.5 sm:px-2.5 rounded-lg text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 ${
               isAiChatOpen
-                ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/60'
-                : 'bg-[#280511]/85 text-rose-200/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
+                ? 'bg-rose-600 text-white border-rose-500 shadow-sm shadow-rose-950/60'
+                : 'bg-[#280511]/85 text-rose-100/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
             }`}
             title="دردشة مع فني الصيانة الذكي AI (باللهجة العراقية)"
           >
-            <Bot size={16} className="text-amber-400 shrink-0" />
+            <Bot className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
             <span>صيانة AI</span>
           </button>
 
           {/* 3. Discounts (خصومات) */}
           <button
             onClick={() => navigateTo('discounts')}
-            className={`h-8 px-2 sm:px-2.5 rounded-lg text-xs font-black transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 shadow-sm ${
+            className={`h-7.5 sm:h-8 px-1.5 sm:px-2.5 rounded-lg text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 ${
               activePage === 'discounts'
-                ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/60'
-                : 'bg-[#280511]/85 text-rose-200/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
+                ? 'bg-rose-600 text-white border-rose-500 shadow-sm shadow-rose-950/60'
+                : 'bg-[#280511]/85 text-rose-100/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
             }`}
             title="خصومات وتخفيضات"
           >
-            <Percent size={16} className="text-rose-400 shrink-0" />
+            <Percent className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-400 shrink-0" />
             <span>خصومات</span>
           </button>
 
           {/* 4. Lucky Wheel (عجلة الحظ) */}
           <button
             onClick={() => navigateTo('lucky-wheel')}
-            className={`h-8 px-2 sm:px-2.5 rounded-lg text-xs font-black transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 shadow-sm ${
+            className={`h-7.5 sm:h-8 px-1.5 sm:px-2.5 rounded-lg text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 ${
               activePage === 'lucky-wheel'
-                ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/60'
-                : 'bg-[#280511]/85 text-rose-200/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
+                ? 'bg-rose-600 text-white border-rose-500 shadow-sm shadow-rose-950/60'
+                : 'bg-[#280511]/85 text-rose-100/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
             }`}
             title="عجلة الحظ لزبائن الصيانة - هدايا وجوائز"
           >
-            <Sparkles size={16} className="text-amber-400 shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
             <span>عجلة الحظ</span>
           </button>
 
           {/* 5. Stores (المتاجر) */}
           <button
             onClick={() => navigateTo('stores')}
-            className={`h-8 px-2 sm:px-2.5 rounded-lg text-xs font-black transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 shadow-sm ${
+            className={`h-7.5 sm:h-8 px-1.5 sm:px-2.5 rounded-lg text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 ${
               activePage === 'stores' || activePage === 'store-detail'
-                ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/60'
-                : 'bg-[#280511]/85 text-rose-200/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
+                ? 'bg-rose-600 text-white border-rose-500 shadow-sm shadow-rose-950/60'
+                : 'bg-[#280511]/85 text-rose-100/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
             }`}
             title="المتاجر المستقلة"
           >
-            <Store size={16} className="text-amber-400 shrink-0" />
+            <Store className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
             <span>المتاجر</span>
           </button>
 
           {/* 6. Contact (تواصل معنا) */}
           <button
             onClick={() => navigateTo('contact')}
-            className={`h-8 px-2 sm:px-2.5 rounded-lg text-xs font-black transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 shadow-sm ${
+            className={`h-7.5 sm:h-8 px-1.5 sm:px-2.5 rounded-lg text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 ${
               activePage === 'contact'
-                ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/60'
-                : 'bg-[#280511]/85 text-rose-200/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
+                ? 'bg-rose-600 text-white border-rose-500 shadow-sm shadow-rose-950/60'
+                : 'bg-[#280511]/85 text-rose-100/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
             }`}
             title="تواصل معنا"
           >
-            <Phone size={16} className="text-teal-400 shrink-0" />
+            <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-400 shrink-0" />
             <span>تواصل معنا</span>
           </button>
 
@@ -145,10 +145,10 @@ export const Header: React.FC = React.memo(() => {
           <button
             id="header-profile-nav-button"
             onClick={() => navigateTo('profile')}
-            className={`relative h-8 px-2 sm:px-2.5 rounded-lg text-xs font-black transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 shadow-sm ${
+            className={`relative h-7.5 sm:h-8 px-1.5 sm:px-2.5 rounded-lg text-[11px] sm:text-[12px] font-bold transition-colors cursor-pointer border flex items-center justify-center gap-1 shrink-0 whitespace-nowrap active:scale-95 ${
               activePage === 'profile'
-                ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/60'
-                : 'bg-[#280511]/85 text-rose-200/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
+                ? 'bg-rose-600 text-white border-rose-500 shadow-sm shadow-rose-950/60'
+                : 'bg-[#280511]/85 text-rose-100/90 border-rose-900/40 hover:bg-rose-900/40 hover:border-rose-500/50 hover:text-white'
             }`}
             title="بروفايل - معلوماتي، العروض الشخصية والرسائل الخاصة"
           >
@@ -157,29 +157,29 @@ export const Header: React.FC = React.memo(() => {
                 src={userProfile.photoURL}
                 alt=""
                 decoding="async"
-                className="w-4 h-4 rounded-full object-cover border border-amber-400/70 shrink-0"
+                className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full object-cover border border-amber-400/70 shrink-0"
               />
             ) : (
-              <User size={16} className="text-amber-400 shrink-0" />
+              <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
             )}
             <span>بروفايل</span>
             {profileUnreadCount > 0 && (
-              <span className="min-w-[15px] h-[15px] px-1 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black flex items-center justify-center leading-none">
+              <span className="min-w-[14px] h-[14px] px-1 rounded-full bg-amber-400 text-slate-950 text-[9px] font-bold flex items-center justify-center leading-none tabular-nums">
                 {profileUnreadCount > 9 ? '9+' : profileUnreadCount}
               </span>
             )}
           </button>
 
-        </div>
+        </nav>
 
         {/* LEFT SECTION: Settings Modal Trigger, Quick Dark Mode Toggle, and Notifications Bell */}
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
           
           {/* Quick Dark Mode Manual Toggle */}
           <button
             id="quick-dark-mode-toggle"
             onClick={toggleDarkMode}
-            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors border cursor-pointer active:scale-90 ${
+            className={`w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg transition-colors border cursor-pointer active:scale-90 ${
               isDarkMode 
                 ? 'bg-indigo-950/60 hover:bg-indigo-900/80 text-amber-400 border-indigo-500/40 shadow-sm shadow-indigo-950/50' 
                 : 'bg-rose-950/40 hover:bg-rose-900/60 text-rose-200 border-rose-900/40 hover:text-white'
@@ -188,9 +188,9 @@ export const Header: React.FC = React.memo(() => {
             aria-label="تبديل الوضع الليلي"
           >
             {isDarkMode ? (
-              <Moon size={16} className="animate-pulse-slow text-amber-400" />
+              <Moon size={15} className="text-amber-400" />
             ) : (
-              <Sun size={16} className="text-amber-400 hover:rotate-45 transition-transform" />
+              <Sun size={15} className="text-amber-400 hover:rotate-45 transition-transform" />
             )}
           </button>
 
@@ -198,11 +198,11 @@ export const Header: React.FC = React.memo(() => {
           <button
             id="open-settings-modal-button"
             onClick={openSettingsModal}
-            className="w-8 h-8 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-rose-200 hover:text-white border border-white/10 transition-colors cursor-pointer active:scale-90"
+            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-rose-200 hover:text-white border border-white/10 transition-colors cursor-pointer active:scale-90"
             title="إعدادات المظهر والوضع الليلي (Dark Mode) وراحة العين"
             aria-label="إعدادات المظهر وراحة العين"
           >
-            <Settings size={16} className="hover:rotate-45 transition-transform" />
+            <Settings size={15} className="hover:rotate-45 transition-transform" />
           </button>
 
           {/* Notifications Bell */}

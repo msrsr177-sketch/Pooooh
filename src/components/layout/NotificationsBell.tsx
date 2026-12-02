@@ -128,7 +128,7 @@ export const NotificationsBell: React.FC = () => {
       {/* TRIGGER BELL BUTTON */}
       <button
         onClick={handleToggle}
-        className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors relative cursor-pointer ${
+        className={`w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg transition-colors relative cursor-pointer ${
           isOpen
             ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
             : 'text-slate-300 hover:bg-white/8 hover:text-white'
@@ -136,10 +136,10 @@ export const NotificationsBell: React.FC = () => {
         title="الخصومات والإشعارات"
         aria-label="عرض شعارات الخصومات والعروض الفعالة"
       >
-        <Bell size={16} className={unreadCount > 0 ? 'animate-bounce' : ''} />
+        <Bell size={15} className={unreadCount > 0 ? 'animate-bounce' : ''} />
         
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -left-0.5 bg-rose-500 text-white text-[9px] font-black h-4 w-4 rounded-full flex items-center justify-center border border-[#09102c] shadow">
+          <span className="absolute -top-0.5 -left-0.5 bg-rose-500 text-white text-[9px] font-bold h-4 w-4 rounded-full flex items-center justify-center border border-[#09102c] shadow tabular-nums">
             {unreadCount}
           </span>
         )}

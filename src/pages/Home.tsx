@@ -50,26 +50,26 @@ import {
   openNativeAppSettings 
 } from '../utils/notificationsHelper';
 
-// Icon resolver helper for customizable quick navigation tabs
+// Icon resolver helper for customizable quick navigation tabs (14px-16px proportional sizing)
 const resolveTabIcon = (iconName?: string) => {
   switch (iconName) {
-    case 'Wrench': return <Wrench className="w-3.5 h-3.5 text-rose-400" />;
-    case 'Cpu': return <Cpu className="w-3.5 h-3.5 text-amber-400" />;
-    case 'Gamepad': return <Gamepad className="w-3.5 h-3.5 text-amber-500" />;
-    case 'Gamepad2': return <Gamepad2 className="w-3.5 h-3.5 text-amber-500" />;
-    case 'Coins': return <Coins className="w-3.5 h-3.5 text-amber-500" />;
-    case 'Smartphone': return <Smartphone className="w-3.5 h-3.5 text-amber-500" />;
-    case 'Share2': return <Share2 className="w-3.5 h-3.5 text-amber-500" />;
-    case 'Tv': return <Tv className="w-3.5 h-3.5 text-amber-500" />;
-    case 'Sparkles': return <Sparkles className="w-3.5 h-3.5 text-amber-500" />;
-    case 'Star': return <Star className="w-3.5 h-3.5 text-amber-500" />;
-    case 'Layers': return <Layers className="w-3.5 h-3.5 text-amber-500" />;
-    case 'Trophy': return <Trophy className="w-3.5 h-3.5 text-amber-500" />;
-    case 'Gift': return <Gift className="w-3.5 h-3.5 text-amber-500" />;
-    case 'Heart': return <Heart className="w-3.5 h-3.5 text-amber-500" />;
-    case 'ShoppingBag': return <ShoppingBag className="w-3.5 h-3.5 text-amber-500" />;
-    case 'Cloud': return <Cloud className="w-3.5 h-3.5 text-sky-400" />;
-    default: return <Wrench className="w-3.5 h-3.5 text-rose-400" />;
+    case 'Wrench': return <Wrench className="w-[15px] h-[15px] text-rose-400" />;
+    case 'Cpu': return <Cpu className="w-[15px] h-[15px] text-amber-400" />;
+    case 'Gamepad': return <Gamepad className="w-[15px] h-[15px] text-amber-500" />;
+    case 'Gamepad2': return <Gamepad2 className="w-[15px] h-[15px] text-amber-500" />;
+    case 'Coins': return <Coins className="w-[15px] h-[15px] text-amber-500" />;
+    case 'Smartphone': return <Smartphone className="w-[15px] h-[15px] text-amber-500" />;
+    case 'Share2': return <Share2 className="w-[15px] h-[15px] text-amber-500" />;
+    case 'Tv': return <Tv className="w-[15px] h-[15px] text-amber-500" />;
+    case 'Sparkles': return <Sparkles className="w-[15px] h-[15px] text-amber-500" />;
+    case 'Star': return <Star className="w-[15px] h-[15px] text-amber-500" />;
+    case 'Layers': return <Layers className="w-[15px] h-[15px] text-amber-500" />;
+    case 'Trophy': return <Trophy className="w-[15px] h-[15px] text-amber-500" />;
+    case 'Gift': return <Gift className="w-[15px] h-[15px] text-amber-500" />;
+    case 'Heart': return <Heart className="w-[15px] h-[15px] text-amber-500" />;
+    case 'ShoppingBag': return <ShoppingBag className="w-[15px] h-[15px] text-amber-500" />;
+    case 'Cloud': return <Cloud className="w-[15px] h-[15px] text-sky-400" />;
+    default: return <Wrench className="w-[15px] h-[15px] text-rose-400" />;
   }
 };
 
@@ -81,10 +81,76 @@ export const Home: React.FC = React.memo(() => {
     [products, featuredAdProductId]
   );
 
-  // Categorize banners based on isMiniCard property
+  const conciseBannerDefaults: Record<string, { title: string; description: string; legacyTitles: string[]; legacyDescriptions: string[] }> = {
+    ad_repair: {
+      title: 'صيانة وبرمجة الهواتف',
+      description: 'شاشات وبطاريات أصلية بضمان فوري.',
+      legacyTitles: ['مركز نيو فون لصيانة وتبديل شاشات الهواتف'],
+      legacyDescriptions: ['أقوى مركز صيانة متخصص في العراق لتبديل الشاشات الأصلية والبطاريات وصيانة المذربورد بضمان حقيقي.']
+    },
+    ad_software: {
+      title: 'برمجة وفك الشفرات',
+      description: 'تفليش رسمي وتخطي الحماية بأسرع وقت.',
+      legacyTitles: ['برمجة الهواتف وفك الشفرات وتخطي الحسابات'],
+      legacyDescriptions: ['حلول برمجية احترافية لتفليش أحدث الرومات الرسمية، فك قيود الشبكة، تخطي FRP، وإصلاح مشاكل البوت.']
+    },
+    ad_crypto_usdt: {
+      title: 'شحن العملات الرقمية USDT',
+      description: 'تحويل وشحن فوري بأفضل سعر صرف.',
+      legacyTitles: ['شحن العملات الرقمية والمحافظ USDT بأمان'],
+      legacyDescriptions: ['تحويل وشحن USDT تيثر (TRC20 / BEP20) وبطاقات بايننس Binance بأسرع وقت وأفضل أسعار صرف في العراق.']
+    },
+    ad1: {
+      title: 'شحن شدات وجواهر الألعاب',
+      description: 'شحن فوري بالآيدي بأفضل الأسعار.',
+      legacyTitles: ['مهرجان شحن ببجي وجواهر الألعاب'],
+      legacyDescriptions: ['أقوى خصم في العراق لشحن شدات UC والآيدي فوري وتلقائي دون انتظار وبكل فئات الشحن.']
+    },
+    ad2: {
+      title: 'اشتراكات وتطبيقات بريميوم',
+      description: 'حسابات مضمونة 100% وتسليم فوري.',
+      legacyTitles: ['اشتراكات نتفلكس وتطبيقات سريعة'],
+      legacyDescriptions: ['شاشات نتفلكس Ultra HD وحسابات بريميوم يوتيوب وتلغرام مع ضمان فعال 100% طوال فترة الاشتراك.']
+    },
+    ad4: {
+      title: 'ترويج سوشيال ميديا',
+      description: 'متابعين وتفاعل حقيقي',
+      legacyTitles: ['ترويج وتكبير حسابات السوشيال ميديا'],
+      legacyDescriptions: ['ارفع مبيعاتك وحضورك الرقمي بالترويج الممول وإرسال متابعين ومعجبين حقيقيين.']
+    },
+    ad5: {
+      title: 'بطاقات واشتراكات',
+      description: 'بطاقات رقمية فورية',
+      legacyTitles: ['اشتراكات هدايا وبطاقات رقمية مميزة'],
+      legacyDescriptions: ['بطاقات آيتونز، جوجل بلاي، وبلايستيشن بأرخص وأفضل الأسعار مع تسليم فوري وتلقائي.']
+    },
+    ad6: {
+      title: 'شحن الألعاب',
+      description: 'شدات وجواهر فورية',
+      legacyTitles: ['تصفح أحدث بطاقات شحن الألعاب الكبرى'],
+      legacyDescriptions: ['شحن حسابات كول اوف ديوتي، فيفا اف سي، روبلوكس، والمزيد بأرخص الأسعار في العراق.']
+    },
+    ad8: {
+      title: 'إكسسوارات وسماعات',
+      description: 'سماعات وأجهزة قيمنق',
+      legacyTitles: ['سماعات احترافية وأجهزة تحكم ملموسة'],
+      legacyDescriptions: ['احصل على ملحقات قيمنق حصرية وسماعات قوية تصلك لباب بيتك بضمان حقيقي وفوري.']
+    }
+  };
+
+  // Categorize banners based on isMiniCard property and apply concise defaults over legacy long cached text
   const { sliderBanners, miniCardBanners } = useMemo(() => {
-    const slider = adBanners.filter(ad => ad.isMiniCard !== true);
-    const mini = adBanners.filter(ad => ad.isMiniCard === true);
+    const normalized = adBanners.map((ad) => {
+      const rule = conciseBannerDefaults[ad.id];
+      if (!rule) return ad;
+      return {
+        ...ad,
+        title: rule.legacyTitles.includes(ad.title?.trim()) ? rule.title : ad.title,
+        description: rule.legacyDescriptions.includes(ad.description?.trim()) ? rule.description : ad.description
+      };
+    });
+    const slider = normalized.filter(ad => ad.isMiniCard !== true);
+    const mini = normalized.filter(ad => ad.isMiniCard === true);
     return { sliderBanners: slider, miniCardBanners: mini };
   }, [adBanners]);
 
@@ -275,9 +341,9 @@ export const Home: React.FC = React.memo(() => {
     <div id="newphone-home-view" className="pb-6 sm:pb-10 text-right text-slate-100">
 
       {/* SECTION 1: ADS CAROUSEL ("شاشه تظهر في الاعلانات") */}
-      <section id="ads-carousel-section" className="relative w-full mb-2 sm:mb-4 rounded-xl sm:rounded-3xl overflow-hidden shadow-xl border border-rose-900/30 shadow-[0_6px_20px_rgba(74,9,23,0.4)]">
+      <section id="ads-carousel-section" className="relative w-full mb-3 sm:mb-4 rounded-xl sm:rounded-2xl overflow-hidden border border-rose-900/35 shadow-[0_8px_24px_rgba(74,9,23,0.4)]">
         <div 
-          className="relative h-[110px] sm:h-56 md:h-[300px] bg-[#180208] overflow-hidden select-none cursor-pointer"
+          className="relative min-h-[144px] sm:min-h-[195px] md:min-h-[240px] bg-[#180208] overflow-hidden select-none cursor-pointer"
           onClick={() => {
             const currentAd = activeSliderBanners[currentAdIdx];
             if (currentAd) {
@@ -299,39 +365,37 @@ export const Home: React.FC = React.memo(() => {
                 src={ad.image}
                 alt={ad.title}
                 priority={idx === 0}
-                className="w-full h-full object-cover opacity-60 object-center filter brightness-[0.85] contrast-[1.05]"
+                className="w-full h-full object-cover opacity-55 object-center filter brightness-[0.82] contrast-[1.05]"
               />
               
-              {/* Overlay content positioned RTL */}
-              <div className="absolute inset-0 bg-gradient-to-r from-[#140106]/95 via-[#2b0511]/75 to-transparent flex flex-col justify-center p-2 sm:px-8 md:px-14 text-white space-y-0.5 sm:space-y-2">
-                <span className="inline-flex self-start px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 font-extrabold text-[9px] sm:text-[11px] leading-none">
-                  عرض خاص نيو فون 📱
-                </span>
-                <h2 className="text-[14px] sm:text-xl md:text-2xl font-extrabold leading-tight max-w-xl font-sans text-rose-100 line-clamp-1">
+              {/* Overlay content positioned RTL with high-contrast scrim */}
+              <div className="absolute inset-0 bg-gradient-to-l from-[#140106]/95 via-[#24040e]/85 to-[#140106]/40 flex flex-col justify-center px-3.5 pt-3 pb-7 sm:px-8 sm:py-6 md:px-12 text-white space-y-1 sm:space-y-1.5">
+                <h2 className="text-[17px] sm:text-[21px] md:text-[24px] font-bold leading-snug max-w-xl font-sans text-rose-50 text-balance break-words">
                   {ad.title}
                 </h2>
-                <p className="text-[11px] sm:text-xs md:text-sm text-rose-200/85 line-clamp-1 sm:line-clamp-2 max-w-lg leading-snug font-medium">
+                <p className="text-[12px] sm:text-[13px] md:text-[14px] text-rose-100/85 max-w-lg leading-relaxed font-normal text-pretty break-words">
                   {ad.description}
                 </p>
-                <div className="text-[9px] sm:text-[10px] text-amber-400 font-bold flex items-center gap-1">
-                  <span>اضغط في أي مكان لطلب الخدمة والتنفيذ الفوري ⚡</span>
+                <div className="text-[11px] sm:text-[12px] text-amber-400 font-bold flex items-center gap-1 pt-0.5">
+                  <span>اطلب الخدمة الآن ⚡</span>
                 </div>
               </div>
             </div>
           ))}
 
           {/* Indicator Dot indicators */}
-          <div className="absolute bottom-1.5 sm:bottom-3 left-1/2 flex items-center gap-1 transform -translate-x-1/2 bg-black/65 px-2 py-0.5 rounded-full border border-rose-500/20 z-20">
+          <div className="absolute bottom-2 sm:bottom-3 left-1/2 flex items-center gap-1.5 transform -translate-x-1/2 bg-black/65 px-2.5 py-1 rounded-full border border-rose-500/20 z-20">
             {activeSliderBanners.map((_, idx) => (
               <button
                 key={idx}
                 type="button"
+                aria-label={`شريحة ${idx + 1}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   setCurrentAdIdx(idx);
                 }}
-                className={`h-1 rounded-full transition-[width,background-color] duration-200 cursor-pointer ${
-                  idx === currentAdIdx ? 'w-3.5 bg-rose-500' : 'w-1 bg-white/30'
+                className={`h-1.5 rounded-full transition-[width,background-color] duration-200 cursor-pointer ${
+                  idx === currentAdIdx ? 'w-4 bg-rose-500' : 'w-1.5 bg-white/35'
                 }`}
               />
             ))}
@@ -340,13 +404,13 @@ export const Home: React.FC = React.memo(() => {
         </div>
       </section>
 
-      {/* QUICK CATEGORY BAR (30px height, 11px font) */}
+      {/* QUICK CATEGORY BAR (12px font, 14px-16px icons) */}
       <div 
         id="quick-custom-tabs-container" 
-        className="w-full select-none text-right mb-2 sm:mb-4"
+        className="w-full select-none text-right mb-3 sm:mb-4"
         dir="rtl"
       >
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-thin">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 scrollbar-none">
           {[
             {
               name: footerConfig?.tab1_name || 'صيانة الهواتف',
@@ -389,7 +453,7 @@ export const Home: React.FC = React.memo(() => {
               catId: 'lucky-wheel',
               subId: '',
               isSpecialPage: true,
-              icon: <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+              icon: <Sparkles className="w-[15px] h-[15px] text-amber-400" />
             }
           ].map((tab, idx) => {
             if (!tab.name) return null;
@@ -406,79 +470,68 @@ export const Home: React.FC = React.memo(() => {
                     navigateTo('category', tab.catId || 'all');
                   }
                 }}
-                className="h-[30px] px-2 sm:px-3 rounded-lg text-[11px] font-black whitespace-nowrap transition-colors border shrink-0 cursor-pointer bg-[#24040e]/60 text-rose-200/90 border-rose-900/30 hover:bg-rose-900/40 hover:border-rose-400/40 hover:text-white flex items-center gap-1 active:scale-95 shadow-sm"
+                className="h-[34px] sm:h-[36px] px-2.5 sm:px-3.5 rounded-xl text-[12px] font-bold whitespace-nowrap transition-colors border shrink-0 cursor-pointer bg-[#24040e]/70 text-rose-100/90 border-rose-900/35 hover:bg-rose-900/45 hover:border-rose-400/40 hover:text-white flex items-center gap-1.5 active:scale-95"
               >
-                <span className="shrink-0">
+                <span className="shrink-0 flex items-center justify-center">
                   {tab.icon}
                 </span>
-                <span className="truncate">{tab.name}</span>
+                <span>{tab.name}</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* NOTIFICATION PERMISSION BANNER */}
+      {/* NOTIFICATION PERMISSION BANNER (Single concise line + button) */}
       {showNotifBanner && (
         <div 
           id="newphone-notification-banner" 
-          className="relative overflow-hidden rounded-xl sm:rounded-2xl p-2 sm:p-3.5 mb-2 sm:mb-4 bg-gradient-to-l from-[#3b0615] via-[#24040e] to-[#140207] border border-rose-500/30 shadow-md flex flex-row items-center justify-between gap-2 animate-fade-in"
+          className="relative overflow-hidden rounded-xl sm:rounded-2xl p-2.5 sm:p-3 mb-3 sm:mb-4 bg-gradient-to-l from-[#3b0615] via-[#24040e] to-[#140207] border border-rose-500/30 shadow-md flex items-center justify-between gap-2.5 animate-fade-in"
           dir="rtl"
         >
           <div className="flex items-center gap-2 text-right relative z-10 min-w-0 flex-1">
-            <div className="p-1.5 bg-rose-500/20 text-rose-300 rounded-lg shrink-0 border border-rose-500/30">
+            <div className="p-1.5 sm:p-2 bg-rose-500/20 text-rose-300 rounded-lg shrink-0 border border-rose-500/30 flex items-center justify-center">
               <Megaphone size={15} className="text-rose-400" />
             </div>
-            <div className="min-w-0">
-              <h4 className="text-white text-[11px] sm:text-xs font-black truncate">
-                تفعيل الإشعارات الفورية نيو فون 📱🔔
-              </h4>
-              <p className="text-[10px] sm:text-[11px] text-rose-200/80 line-clamp-1 font-medium">
-                احصل على تنبيهات فورية لتحديثات صيانة جهازك، أكواد السوفتوير، أسعار صرف USDT الحصرية، وسرعة إنجاز طلباتك في نيو فون مباشرة!
-              </p>
-            </div>
+            <p className="text-white text-[12px] font-bold leading-snug text-pretty">
+              فعّل الإشعارات لمتابعة طلباتك والعروض الحصرية
+            </p>
           </div>
 
           <button
             onClick={handleRequestNotifPermission}
-            className="h-8 px-2.5 sm:px-3.5 bg-gradient-to-l from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-xs font-black rounded-lg cursor-pointer shadow active:scale-95 transition-transform flex items-center justify-center gap-1 shrink-0 whitespace-nowrap relative z-10"
+            className="h-8 px-2.5 sm:px-3.5 bg-gradient-to-l from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-[12px] font-bold rounded-lg cursor-pointer shadow-sm active:scale-95 transition-transform flex items-center justify-center gap-1 shrink-0 whitespace-nowrap relative z-10"
           >
-            <Settings size={13} />
+            <BellRing size={14} />
             <span>تفعيل الإشعارات</span>
           </button>
         </div>
       )}
 
-      {/* 2-COLUMN PROMO GRID: LUCKY WHEEL + FEATURED PRODUCT SIDE-BY-SIDE ON MOBILE */}
-      <div className={`grid gap-2 sm:gap-3.5 mb-2 sm:mb-4 ${featuredProduct ? 'grid-cols-2' : 'grid-cols-1'}`}>
+      {/* 2-COLUMN PROMO GRID: LUCKY WHEEL + FEATURED PRODUCT */}
+      <div className={`grid gap-2.5 sm:gap-4 mb-3 sm:mb-4 ${featuredProduct ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {/* SECTION: LUCKY WHEEL PROMOTION BANNER */}
         <section 
           id="lucky-wheel-home-banner" 
           onClick={() => navigateTo('lucky-wheel')}
-          className="relative overflow-hidden rounded-xl sm:rounded-2xl border border-amber-500/40 bg-gradient-to-br from-[#2c0515]/95 via-[#38081a]/95 to-[#1c030c]/95 p-2 sm:p-4 shadow-lg cursor-pointer group hover:border-amber-400 transition-colors flex flex-col justify-between gap-2"
+          className="relative overflow-hidden rounded-xl sm:rounded-2xl border border-amber-500/35 bg-gradient-to-br from-[#2c0515]/95 via-[#38081a]/95 to-[#1c030c]/95 p-2.5 sm:p-4 shadow-md cursor-pointer group hover:border-amber-400/70 transition-colors flex flex-col justify-between gap-2"
           dir="rtl"
         >
-          <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-3 text-right">
-            <div className="flex items-center gap-1.5 w-full sm:w-auto">
-              <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-gradient-to-br from-amber-400 via-rose-600 to-amber-500 p-0.5 shadow shrink-0">
-                <div className="w-full h-full rounded-[6px] sm:rounded-[10px] bg-[#1b030a] flex items-center justify-center text-base sm:text-xl">
-                  🎡
-                </div>
-              </div>
-              <div className="min-w-0 flex-1">
-                <span className="text-[11px] sm:text-sm font-black text-white leading-tight line-clamp-1">
-                  عجلة الحظ لزبائن الصيانة 🎡
-                </span>
-                <span className="inline-block px-1.5 py-0.2 text-[8px] sm:text-[9px] bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-black rounded-full">
-                  هدايا فورية 🎁
-                </span>
+          <div className="relative z-10 flex items-center gap-2 text-right">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-amber-400 via-rose-600 to-amber-500 p-0.5 shrink-0">
+              <div className="w-full h-full rounded-[6px] bg-[#1b030a] flex items-center justify-center text-sm sm:text-base">
+                🎡
               </div>
             </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-[13px] sm:text-[14px] font-bold text-white leading-snug text-balance">
+                عجلة الحظ
+              </h3>
+              <p className="text-[11px] sm:text-[12px] text-rose-100/80 leading-snug font-normal mt-0.5">
+                جرّب حظك واربح جوائز فورية
+              </p>
+            </div>
           </div>
-
-          <p className="relative z-10 text-[10px] sm:text-xs text-rose-200/85 leading-snug font-medium line-clamp-2">
-            صلح جهازك بمركز نيو فون واستلم كود سحب خاص لتدوير العجلة وربح هدايا وجوائز الصيانة الفورية! 🎁
-          </p>
 
           <button
             type="button"
@@ -486,10 +539,10 @@ export const Home: React.FC = React.memo(() => {
               e.stopPropagation();
               navigateTo('lucky-wheel');
             }}
-            className="relative z-10 w-full h-8 px-2 rounded-lg bg-gradient-to-l from-amber-400 via-yellow-400 to-amber-500 text-slate-950 font-black text-xs shadow-sm active:scale-95 transition-transform flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap"
+            className="relative z-10 w-full h-8 px-2.5 rounded-lg bg-gradient-to-l from-amber-400 via-yellow-400 to-amber-500 text-slate-950 font-bold text-[12px] shadow-sm active:scale-95 transition-transform flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap"
           >
-            <span className="truncate">جرّب العجلة 🎯</span>
-            <ArrowLeft size={12} className="shrink-0" />
+            <span className="truncate">جرّب العجلة</span>
+            <ArrowLeft size={13} className="shrink-0" />
           </button>
         </section>
 
@@ -498,10 +551,10 @@ export const Home: React.FC = React.memo(() => {
           <section 
             id="featured-product-ad-banner" 
             onClick={() => setActiveProductDetail(featuredProduct)}
-            className="relative overflow-hidden cursor-pointer rounded-xl sm:rounded-2xl border border-rose-500/30 bg-gradient-to-br from-[#380616]/90 via-[#23040e]/95 to-[#120207]/90 p-2 sm:p-4 shadow-lg transition-colors flex flex-col justify-between gap-2"
+            className="relative overflow-hidden cursor-pointer rounded-xl sm:rounded-2xl border border-rose-500/30 bg-gradient-to-br from-[#380616]/90 via-[#23040e]/95 to-[#120207]/90 p-2.5 sm:p-4 shadow-md transition-colors hover:border-rose-400/60 flex flex-col justify-between gap-2"
           >
-            <div className="flex items-center gap-1.5 sm:gap-3 relative z-10">
-              <div className="w-8 h-8 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl overflow-hidden border border-rose-400/40 shrink-0 relative bg-[#20030c]/90">
+            <div className="flex items-center gap-2 relative z-10">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg overflow-hidden border border-rose-400/35 shrink-0 relative bg-[#20030c]/90">
                 <LazyImage
                   src={featuredProduct.image}
                   alt={featuredProduct.name}
@@ -509,22 +562,13 @@ export const Home: React.FC = React.memo(() => {
                 />
               </div>
               <div className="min-w-0 flex-1 text-right">
-                <span className="bg-gradient-to-r from-rose-500 to-amber-500 text-white text-[8px] sm:text-[10px] font-black px-1.5 py-0.2 rounded-full inline-block mb-0.5">
-                  خدمة مميزة 📱
-                </span>
-                <h3 className="font-sans font-black text-white text-[11px] sm:text-sm line-clamp-1 leading-tight">
+                <h3 className="font-sans font-bold text-white text-[13px] sm:text-[14px] leading-snug line-clamp-1">
                   {featuredProduct.name}
                 </h3>
+                <div className="text-[11px] sm:text-[12px] font-bold text-amber-400 font-sans tabular-nums mt-0.5">
+                  {featuredProduct.price.toLocaleString()} {featuredProduct.currency}
+                </div>
               </div>
-            </div>
-
-            <div className="relative z-10 flex items-baseline justify-between gap-1">
-              <p className="text-[10px] sm:text-xs text-rose-200/80 font-medium line-clamp-1 flex-1">
-                {featuredProduct.description || "خدمة صيانة وبرمجة أو شحن معتمدة من نيو فون."}
-              </p>
-              <span className="text-[11px] sm:text-sm font-black text-amber-400 font-sans shrink-0 whitespace-nowrap">
-                {featuredProduct.price.toLocaleString()} {featuredProduct.currency}
-              </span>
             </div>
 
             <button
@@ -533,25 +577,25 @@ export const Home: React.FC = React.memo(() => {
                 e.stopPropagation();
                 setActiveProductDetail(featuredProduct);
               }}
-              className="relative z-10 w-full h-8 px-2 text-xs font-black text-white bg-gradient-to-r from-rose-600 via-rose-700 to-amber-600 hover:from-rose-500 hover:to-amber-500 rounded-lg shadow-sm active:scale-95 transition-transform flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap"
+              className="relative z-10 w-full h-8 px-2.5 text-[12px] font-bold text-white bg-gradient-to-r from-rose-600 via-rose-700 to-amber-600 hover:from-rose-500 hover:to-amber-500 rounded-lg shadow-sm active:scale-95 transition-transform flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap"
             >
               <span className="truncate">تفاصيل الخدمة</span>
-              <ArrowLeft size={12} className="shrink-0" />
+              <ArrowLeft size={13} className="shrink-0" />
             </button>
           </section>
         )}
       </div>
 
-      {/* SECTION 2: MINI ADVERTISING SCREENS 2-COLUMN GRID */}
+      {/* SECTION 2: THE 4 CENTER FEATURE CARDS (2x2 MOBILE/TABLET, 4-COL DESKTOP) */}
       {miniCardBanners.length > 0 && (
-        <section id="mini-ads-grids" className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3.5 cv-auto">
-          {miniCardBanners.map((ad, index) => (
+        <section id="mini-ads-grids" className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 cv-auto">
+          {miniCardBanners.map((ad) => (
             <div 
               key={ad.id}
-              className="relative overflow-hidden rounded-xl sm:rounded-2xl border border-rose-900/30 bg-gradient-to-br from-[#2e0612]/90 via-[#1c030b]/95 to-[#140107]/90 p-2 sm:p-4 shadow-lg flex flex-col justify-between min-h-[112px] sm:min-h-[175px] group hover:border-rose-400/40 transition-colors duration-200 gap-1.5"
+              className="relative overflow-hidden rounded-xl sm:rounded-2xl border border-rose-900/35 bg-gradient-to-br from-[#2e0612]/90 via-[#1c030b]/95 to-[#140107]/95 p-2.5 sm:p-4 shadow-md flex flex-col justify-between min-h-[112px] sm:min-h-[132px] group hover:border-rose-400/45 transition-colors duration-200 gap-2.5"
             >
-              {/* Background decorative image with low opacity */}
-              <div className="absolute inset-0 z-0 opacity-20 filter brightness-75 contrast-125 transition-transform duration-300 group-hover:scale-105">
+              {/* Background decorative image with soft scrim */}
+              <div className="absolute inset-0 z-0 opacity-20 filter brightness-75 contrast-115 transition-transform duration-300 group-hover:scale-105">
                 <LazyImage 
                   src={ad.image} 
                   alt={ad.title} 
@@ -559,34 +603,24 @@ export const Home: React.FC = React.memo(() => {
                 />
               </div>
               
-              <div className="relative z-10 space-y-0.5 text-right">
-                <span className="inline-flex px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/25 text-[8px] sm:text-[9px] font-black leading-none">
-                  {[
-                    'خصم فوري 25% 🏷️',
-                    'عروض حصرية 📱',
-                    'تسليم فوري ومباشر ⚡',
-                    'باقات ممتازة ✨',
-                    'ضمان حقيقي 🛡️',
-                    'أسعار مخفضة 🪙',
-                    'صيانة معتمدة 🛠️',
-                    'خدمة VIP ⭐'
-                  ][index % 8]}
-                </span>
-                <h3 className="text-xs sm:text-sm font-black text-white leading-tight line-clamp-1">
+              <div className="relative z-10 space-y-1 text-right">
+                <h3 className="text-[13px] sm:text-[14px] font-bold text-white leading-snug text-balance">
                   {ad.title}
                 </h3>
-                <p className="text-[10px] sm:text-[11px] text-rose-200/80 leading-snug font-medium line-clamp-2">
-                  {ad.description}
-                </p>
+                {ad.description && (
+                  <p className="text-[11px] sm:text-[12px] text-rose-100/80 leading-snug font-normal line-clamp-1">
+                    {ad.description}
+                  </p>
+                )}
               </div>
 
               <div className="relative z-10 flex justify-start">
                 <button
                   onClick={() => navigateTo('category', ad.categoryLink)}
-                  className="w-full sm:w-auto h-8 px-2.5 sm:px-3.5 bg-gradient-to-l from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 active:scale-95 text-white text-xs font-black rounded-lg cursor-pointer transition-transform flex items-center justify-center gap-1 whitespace-nowrap"
+                  className="w-full h-8 px-2.5 bg-gradient-to-l from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 active:scale-95 text-white text-[12px] font-bold rounded-lg cursor-pointer transition-transform flex items-center justify-center gap-1 whitespace-nowrap"
                 >
                   <span className="truncate">{ad.buttonText || 'اشحن الآن'}</span>
-                  <ArrowLeft size={12} className="shrink-0" />
+                  <ArrowLeft size={13} className="shrink-0" />
                 </button>
               </div>
             </div>

@@ -140,10 +140,23 @@
   box-shadow: 0 6px 16px 0 rgba(225, 29, 72, 0.42);
 }
 
+html {
+  font-size: 15px;
+}
+
 @media (max-width: 639px) {
   html {
-    font-size: 13px;
+    font-size: 14px;
   }
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 body {
