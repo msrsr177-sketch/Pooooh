@@ -32,13 +32,7 @@ jobs:
       - name: Install Web Dependencies & Build
         run: |
           npm ci
-          npm run build
-
-      - name: Fix Duplicate Subpath in index.html
-        run: |
-          if [ -f "dist/index.html" ]; then
-            sed -i 's|/Pooooh/Pooooh/|/Pooooh/|g' dist/index.html
-          fi
+          npx vite build --base=./
 
       - name: Ensure PWA Manifest
         run: |
