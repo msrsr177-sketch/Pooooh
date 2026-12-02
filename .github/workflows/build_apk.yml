@@ -29,19 +29,18 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Install Web Dependencies & Build with Subpath Fix
+      - name: Install Web Dependencies & Build
         run: |
           npm ci
-          npm run build -- --base=/Pooooh/ || npm run build --if-present
+          npm run build
 
-      - name: Fix Relative Paths in index.html (Extra Safety)
+      - name: Fix Duplicate Subpath in index.html
         run: |
           if [ -f "dist/index.html" ]; then
-            sed -i 's|src="/|src="./|g' dist/index.html
-            sed -i 's|href="/|href="./|g' dist/index.html
+            sed -i 's|/Pooooh/Pooooh/|/Pooooh/|g' dist/index.html
           fi
 
-      - name: Ensure PWA Manifest & Service Worker
+      - name: Ensure PWA Manifest
         run: |
           mkdir -p dist
           if [ ! -f "dist/manifest.json" ] && [ ! -f "dist/manifest.webmanifest" ]; then
@@ -81,7 +80,7 @@ jobs:
           npx @capacitor/assets generate --android --assetPath assets || true
           npx cap sync android
 
-      - name: Fix Android Build Issues (Magic Fixes)
+      - name: Fix Android Build Issues
         run: |
           if [ -d "android" ]; then
             cd android
