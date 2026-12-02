@@ -10,6 +10,18 @@ permissions:
   pages: write
   id-token: write
 
+name: Build APK & Professional Web PWA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: 
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 concurrency:
   group: "build-and-deploy"
   cancel-in-progress: true
@@ -29,10 +41,17 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Install Web Dependencies
+      - name: Install Web Dependencies & Build with Subpath Fix
         run: |
           npm ci
-          npm run build --if-present
+          npm run build -- --base=/Pooooh/ || npm run build --if-present
+
+      - name: Fix Relative Paths in index.html (Extra Safety)
+        run: |
+          if [ -f "dist/index.html" ]; then
+            sed -i 's|src="/|src="./|g' dist/index.html
+            sed -i 's|href="/|href="./|g' dist/index.html
+          fi
 
       - name: Ensure PWA Manifest & Service Worker
         run: |
@@ -128,3 +147,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+ 
