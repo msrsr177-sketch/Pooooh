@@ -834,6 +834,8 @@ export const Admin: React.FC = () => {
     category: '',
     code: ''
   });
+  const [isSendingOneSignal, setIsSendingOneSignal] = useState(false);
+  const [oneSignalResult, setOneSignalResult] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Security Gate: Verify user identity
   if (!currentUser || !isAdminEmail(currentUser.email)) {
@@ -1479,13 +1481,21 @@ export const Admin: React.FC = () => {
     );
   };
 
-  // 3. BROADCAST NOTIFICATIONS GENERATION
+  // 3. BROADCAST NOTIFICATIONS GENERATION + ONESIGNAL PUSH
   const handleSendNotification = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newNotif.title || !newNotif.desc) {
-      setErrorAlert('يرجى توفير عنوان وتفاصيل كتابية مناسبة لإرسال الإشعار للزبائن');
+    const title = (newNotif.title || '').trim();
+    const desc = (newNotif.desc || '').trim();
+
+    if (!title || !desc) {
+      const msg = 'يرجى توفير عنوان وتفاصيل كتابية مناسبة لإرسال الإشعار للزبائن';
+      setErrorAlert(msg);
+      setOneSignalResult({ type: 'error', message: msg });
       return;
     }
+
+    setIsSendingOneSignal(true);
+    setOneSignalResult(null);
 
     // Set dynamic badge design based on inputs
     let badgeColor = 'bg-amber-500/10 text-amber-400 border border-amber-500/20';
@@ -1499,8 +1509,8 @@ export const Admin: React.FC = () => {
 
     const notifItem: NotificationItem = {
       id: 'notif-' + Date.now(),
-      title: newNotif.title,
-      desc: newNotif.desc,
+      title,
+      desc,
       badge: newNotif.badge || 'عرض خاص',
       badgeColor,
       iconType: (newNotif.iconType as 'discount' | 'new' | 'gift') || 'discount',
@@ -1510,21 +1520,53 @@ export const Admin: React.FC = () => {
       code: newNotif.code || undefined
     };
 
-    const success = await addNotification(notifItem);
-    if (success) {
-      showToast('تم بث الإشعار الإعلاني الفوري لجميع مستخدمي نيو فون بنجاح 🔔🚀');
-      setNewNotif({
-        title: '',
-        desc: '',
-        badge: 'عرض خاص',
-        badgeColor: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
-        iconType: 'discount',
-        productId: '',
-        category: '',
-        code: ''
+    try {
+      // 1. Save in-app notification item to Firestore history
+      await addNotification(notifItem);
+
+      // 2. Send real background Push Notification via server-side OneSignal REST API proxy
+      const idToken = await currentUser.getIdToken();
+      const response = await fetch('/api/onesignal/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({
+          title,
+          message: desc,
+        }),
       });
-    } else {
-      setErrorAlert('عطل مفاجئ أعاق توصيل الإشعارات لقاعدة البيانات.');
+
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok && data?.ok) {
+        const recipientsText =
+          typeof data.recipients === 'number' ? ` (عدد المستلمين: ${data.recipients})` : '';
+        const successMsg = `تم إرسال إشعار الدفع عبر OneSignal لجميع المشتركين بنجاح${recipientsText} 🔔🚀`;
+        showToast(successMsg);
+        setOneSignalResult({ type: 'success', message: successMsg });
+        setNewNotif({
+          title: '',
+          desc: '',
+          badge: 'عرض خاص',
+          badgeColor: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
+          iconType: 'discount',
+          productId: '',
+          category: '',
+          code: ''
+        });
+      } else {
+        const errMsg = data?.error || `فشل إرسال إشعار الدفع عبر OneSignal (رمز الخطأ: ${response.status}).`;
+        setErrorAlert(errMsg);
+        setOneSignalResult({ type: 'error', message: errMsg });
+      }
+    } catch (err: any) {
+      const errMsg = `تعذر الاتصال بالخادم لإرسال إشعار OneSignal: ${err?.message || 'خطأ غير معروف'}`;
+      setErrorAlert(errMsg);
+      setOneSignalResult({ type: 'error', message: errMsg });
+    } finally {
+      setIsSendingOneSignal(false);
     }
   };
 
@@ -4445,13 +4487,49 @@ export const Admin: React.FC = () => {
                 />
               </div>
 
+              {oneSignalResult && (
+                <div
+                  className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-between gap-2 animate-fade-in ${
+                    oneSignalResult.type === 'success'
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
+                      : 'bg-rose-500/15 border-rose-500/40 text-rose-200'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    {oneSignalResult.type === 'success' ? (
+                      <Check size={16} className="text-emerald-400 shrink-0" />
+                    ) : (
+                      <AlertTriangle size={16} className="text-rose-400 shrink-0" />
+                    )}
+                    <span>{oneSignalResult.message}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOneSignalResult(null)}
+                    className="p-1 hover:bg-white/10 rounded-lg shrink-0 cursor-pointer"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              )}
+
               <div>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black rounded-xl cursor-pointer shadow-lg active:scale-95 transition-all flex items-center gap-1.5"
+                  disabled={isSendingOneSignal}
+                  className="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 text-xs font-black rounded-xl cursor-pointer shadow-lg active:scale-95 transition-all flex items-center gap-1.5"
                 >
-                  <Bell size={16} />
-                  <span>بث وإرسال التنبيه فوراً 🔔🚀</span>
+                  {isSendingOneSignal ? (
+                    <>
+                      <RefreshCw size={16} className="animate-spin" />
+                      <span>جاري إرسال الإشعار...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Bell size={16} />
+                      <span>إرسال الإشعار 🔔🚀</span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>

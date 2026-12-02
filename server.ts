@@ -1,5 +1,6 @@
 import express from 'express';
 import http from 'http';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -9,6 +10,55 @@ dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const ADMIN_EMAILS = new Set(['hmdhadi07@gmail.com', 'bomastoore@gmail.com']);
+
+let firebaseWebApiKey = '';
+try {
+  const fbConfigRaw = fs.readFileSync(path.join(__dirname, 'firebase-applet-config.json'), 'utf-8');
+  const fbConfig = JSON.parse(fbConfigRaw);
+  if (typeof fbConfig?.apiKey === 'string') {
+    firebaseWebApiKey = fbConfig.apiKey;
+  }
+} catch (err) {
+  console.warn('Could not read firebase-applet-config.json on server:', err);
+}
+
+async function verifyAdminFirebaseToken(authHeader?: string): Promise<{ ok: boolean; status: number; email?: string; error?: string }> {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return { ok: false, status: 401, error: 'مطلوب تسجيل الدخول بحساب الأدمن لإرسال الإشعارات.' };
+  }
+  const idToken = authHeader.slice('Bearer '.length).trim();
+  if (!idToken) {
+    return { ok: false, status: 401, error: 'رمز التحقق مفقود.' };
+  }
+  if (!firebaseWebApiKey) {
+    return { ok: false, status: 500, error: 'إعدادات التحقق من Firebase غير متوفرة على الخادم.' };
+  }
+
+  try {
+    const verifyRes = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(firebaseWebApiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      }
+    );
+    const verifyData: any = await verifyRes.json().catch(() => ({}));
+    if (!verifyRes.ok || !Array.isArray(verifyData?.users) || verifyData.users.length === 0) {
+      return { ok: false, status: 401, error: 'جلسة الدخول غير صالحة أو منتهية. يرجى إعادة تسجيل الدخول.' };
+    }
+    const email = String(verifyData.users[0]?.email || '').toLowerCase();
+    if (!email || !ADMIN_EMAILS.has(email)) {
+      return { ok: false, status: 403, error: 'غير مصرح لك بإرسال إشعارات الدفع. الصلاحية للأدمن فقط.' };
+    }
+    return { ok: true, status: 200, email };
+  } catch (err) {
+    console.error('Firebase token verification error:', err);
+    return { ok: false, status: 500, error: 'تعذر التحقق من صلاحية الأدمن عبر الخادم.' };
+  }
+}
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -151,12 +201,108 @@ app.post('/api/ai/chat', async (req, res) => {
   }
 });
 
+// OneSignal Push Notification Broadcast Route (Admin Only)
+app.post('/api/onesignal/send', async (req, res) => {
+  try {
+    const authCheck = await verifyAdminFirebaseToken(req.headers.authorization);
+    if (!authCheck.ok) {
+      return res.status(authCheck.status).json({ ok: false, error: authCheck.error });
+    }
+
+    const { title, message } = req.body || {};
+    if (typeof title !== 'string' || typeof message !== 'string') {
+      return res.status(400).json({ ok: false, error: 'يرجى إدخال عنوان ونص الإشعار بشكل صحيح.' });
+    }
+
+    const cleanTitle = title.trim();
+    const cleanMessage = message.trim();
+
+    if (!cleanTitle || !cleanMessage) {
+      return res.status(400).json({ ok: false, error: 'عنوان الإشعار ونصه مطلوبان ولا يمكن أن يكونا فارغين.' });
+    }
+    if (cleanTitle.length > 200 || cleanMessage.length > 2000) {
+      return res.status(400).json({ ok: false, error: 'طول عنوان الإشعار أو نصه يتجاوز الحد المسموح.' });
+    }
+
+    const oneSignalRestApiKey = process.env.ONESIGNAL_REST_API_KEY?.trim();
+    const oneSignalAppId = process.env.ONESIGNAL_APP_ID?.trim() || 'e0dd3b5e-c60c-4031-952f-8ac07820e03c';
+
+    if (!oneSignalRestApiKey) {
+      return res.status(503).json({
+        ok: false,
+        error: 'مفتاح ONESIGNAL_REST_API_KEY غير مضبوط في متغيرات البيئة على الخادم. يرجى إضافته في Settings -> Secrets ثم إعادة المحاولة.',
+      });
+    }
+
+    const payload = {
+      app_id: oneSignalAppId,
+      included_segments: ['Total Subscriptions'],
+      headings: { en: cleanTitle, ar: cleanTitle },
+      contents: { en: cleanMessage, ar: cleanMessage },
+      url: 'https://newphone1.netlify.app',
+    };
+
+    const osResponse = await fetch('https://api.onesignal.com/notifications', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Key ${oneSignalRestApiKey}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const osData: any = await osResponse.json().catch(() => ({}));
+
+    const formatOneSignalErrors = (errors: unknown): string => {
+      if (Array.isArray(errors)) {
+        return errors.map((e) => (typeof e === 'string' ? e : JSON.stringify(e))).join(' | ');
+      }
+      if (errors && typeof errors === 'object') {
+        return Object.entries(errors as Record<string, unknown>)
+          .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : String(v)}`)
+          .join(' | ');
+      }
+      return '';
+    };
+
+    if (!osResponse.ok) {
+      const errDetail = formatOneSignalErrors(osData?.errors) || osData?.message || `HTTP ${osResponse.status}`;
+      return res.status(osResponse.status).json({
+        ok: false,
+        error: `فشل إرسال الإشعار عبر OneSignal: ${errDetail}`,
+      });
+    }
+
+    if (osData?.errors && !osData?.id) {
+      const errDetail = formatOneSignalErrors(osData.errors) || 'لا يوجد مشتركين نشطين حالياً في OneSignal.';
+      return res.status(400).json({
+        ok: false,
+        error: `لم يتم تسليم الإشعار عبر OneSignal: ${errDetail}`,
+      });
+    }
+
+    return res.json({
+      ok: true,
+      id: osData?.id || '',
+      recipients: typeof osData?.recipients === 'number' ? osData.recipients : null,
+      warnings: osData?.errors ? formatOneSignalErrors(osData.errors) : null,
+    });
+  } catch (err: any) {
+    console.error('Server error in /api/onesignal/send:', err);
+    return res.status(500).json({
+      ok: false,
+      error: `حدث خطأ غير متوقع أثناء الاتصال بخدمة OneSignal: ${err?.message || 'خطأ في الخادم'}`,
+    });
+  }
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     service: 'New Phone AI Maintenance Technician',
     geminiConfigured: !!ai,
+    oneSignalConfigured: !!process.env.ONESIGNAL_REST_API_KEY,
   });
 });
 
