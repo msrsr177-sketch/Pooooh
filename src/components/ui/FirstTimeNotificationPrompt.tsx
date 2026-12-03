@@ -100,19 +100,14 @@ export const FirstTimeNotificationPrompt: React.FC = () => {
   const handleActivateNotifications = async () => {
     setLoading(true);
     try {
-      let granted = false;
-
-      if (!isNativePlatform() && typeof window !== 'undefined' && window.__oneSignalReady && window.OneSignal?.Notifications) {
-        await window.OneSignal.Notifications.requestPermission();
-        granted =
-          Boolean(window.OneSignal.Notifications.permission) ||
-          ('Notification' in window && window.Notification.permission === 'granted');
-        setPermissionState(granted ? 'granted' : ('Notification' in window ? window.Notification.permission : 'default'));
-      } else {
-        const result = await requestNotificationPermission();
-        setPermissionState(result);
-        granted = Boolean(typeof window !== 'undefined' && window.__oneSignalReady && window.OneSignal?.Notifications?.permission) || result === 'granted';
-      }
+      const result = await requestNotificationPermission();
+      setPermissionState(result);
+      const granted =
+        Boolean(
+          typeof window !== 'undefined' &&
+            window.__oneSignalReady &&
+            window.OneSignal?.Notifications?.permission
+        ) || result === 'granted';
 
       if (granted) {
         setStatus('success');

@@ -3,9 +3,9 @@
  * Runs at '/' scope alongside OneSignalSDKWorker.js (isolated under '/push/onesignal/')
  */
 
-const APP_SHELL_CACHE = 'newphone-shell-v2';
-const RUNTIME_CACHE = 'newphone-runtime-v2';
-const FONT_CACHE = 'newphone-fonts-v2';
+const APP_SHELL_CACHE = 'newphone-shell-v3';
+const RUNTIME_CACHE = 'newphone-runtime-v3';
+const FONT_CACHE = 'newphone-fonts-v3';
 
 const PRECACHE_URLS = [
   '/',
@@ -84,8 +84,10 @@ self.addEventListener('fetch', (event) => {
   // Never intercept API routes, Vite internal endpoints, or OneSignal/Firebase APIs
   if (
     url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/.netlify/') ||
     url.pathname.startsWith('/push/onesignal/') ||
     url.pathname === '/OneSignalSDKWorker.js' ||
+    url.pathname === '/OneSignalSDKUpdaterWorker.js' ||
     url.pathname.startsWith('/@vite') ||
     url.pathname.startsWith('/@react-refresh') ||
     url.pathname.startsWith('/@fs/') ||

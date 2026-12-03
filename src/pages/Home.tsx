@@ -270,18 +270,12 @@ export const Home: React.FC = React.memo(() => {
       return;
     }
 
-    // Standard browsers: trigger OneSignal v16 Web Push permission prompt (with preview fallback)
+    // Standard browsers: trigger OneSignal v16 Web Push permission prompt + optIn (with preview fallback)
     try {
-      let isGranted = false;
-      if (window.__oneSignalReady && window.OneSignal?.Notifications) {
-        await window.OneSignal.Notifications.requestPermission();
-        isGranted =
-          Boolean(window.OneSignal.Notifications.permission) ||
-          ('Notification' in window && window.Notification.permission === 'granted');
-      } else {
-        const res = await nativeRequestNotif();
-        isGranted = Boolean(window.__oneSignalReady && window.OneSignal?.Notifications?.permission) || res === 'granted';
-      }
+      const res = await nativeRequestNotif();
+      const isGranted =
+        Boolean(window.__oneSignalReady && window.OneSignal?.Notifications?.permission) ||
+        res === 'granted';
 
       if (isGranted) {
         showActivationSuccess();

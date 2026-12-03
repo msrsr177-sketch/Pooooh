@@ -43,6 +43,9 @@
             serviceWorkerParam: { scope: "/push/onesignal/" },
           });
           window.__oneSignalReady = true;
+          if (OneSignal.Notifications && OneSignal.Notifications.permission) {
+            window.dispatchEvent(new CustomEvent("onesignal-permission-granted"));
+          }
         } catch (err) {
           window.__oneSignalReady = false;
           window.__oneSignalOriginRestricted = true;

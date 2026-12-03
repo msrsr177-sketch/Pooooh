@@ -93,36 +93,31 @@ export const AiMaintenanceModal: React.FC = () => {
         body: JSON.stringify({ message: messageText, history })
       });
 
-      if (!res.ok) {
-        throw new Error('Network response not ok');
-      }
+      const data = await res.json().catch(() => ({}));
 
-      const data = await res.json();
-      const replyText = data.reply || 'هلا بيك عيوني، تدلل! شنو نوع جهازك بطل حتى نساعدك بالضبط؟';
+      if (!res.ok || !data?.reply) {
+        throw new Error(data?.error || `تعذر الحصول على رد من الخادم (HTTP ${res.status})`);
+      }
 
       const aiMsg: Message = {
         id: 'ai-' + Date.now(),
         sender: 'ai',
-        text: replyText,
+        text: data.reply,
         time: new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' })
       };
 
       setMessages(prev => [...prev, aiMsg]);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Chat error:', err);
-      // Fallback message in authentic Iraqi dialect
-      let fallbackText = 'هلا بيك عيوني! لا تشيل هم، مشكلة جهازك نقدر نفحصها ونصلحها يمنا بنيو فون بأحدث أجهزة الفحص واللحام الدقيق. شرفنا بالمحل وتدلل يا ورد!';
-      const low = messageText.toLowerCase();
-      if (low.includes('سعر') || low.includes('بيش') || low.includes('تكلفة') || low.includes('شكد') || low.includes('دينار') || low.includes('دولار')) {
-        fallbackText = 'عيوني وغلاي! بخصوص الأسعار، ما أگدر أنطيك أي رقم أو سعر محدد هنا، لأن التكلفة تعتمد على نوع وموديل جهازك بالضبط ونوع القطعة أصلية وكالة لو درجة أولى وفحص الفني للخلل. شرفنا بمحل نيو فون ونفحصه وننطيك السعر المضبوط والصافي وتدلل يا ورد!';
-      } else if (low.includes('مي') || low.includes('ماء') || low.includes('طاح') || low.includes('غرق')) {
-        fallbackText = 'سلامة جهازك عيوني! طفيه فوراً ولا تخليه على الشاحن أبداً حتى لا يحترگ الآيسي بالبورد. جيبه بأسرع وقت لنيو فون حتى نفتحه ونغسله بالأيزوبروبيل والسونيك قبل لا يتأكسد!';
-      }
+      const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+      const errorText = isOffline
+        ? 'أنت حالياً بدون اتصال بالإنترنت، لذلك لا يمكن الوصول إلى خدمة فني الصيانة الذكي الآن. عند عودة الإنترنت أعد إرسال سؤالك!'
+        : `تعذر الحصول على رد من خدمة الذكاء الاصطناعي حالياً: ${err?.message || 'خطأ في الاتصال بالخادم'}`;
 
       const aiMsg: Message = {
         id: 'ai-' + Date.now(),
         sender: 'ai',
-        text: fallbackText,
+        text: errorText,
         time: new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' })
       };
       setMessages(prev => [...prev, aiMsg]);

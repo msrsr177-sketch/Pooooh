@@ -11,6 +11,15 @@ export interface OneSignalNotificationsAPI {
 
 export interface OneSignalSDK {
   Notifications: OneSignalNotificationsAPI;
+  User?: {
+    PushSubscription?: {
+      id?: string | null;
+      token?: string | null;
+      optedIn?: boolean;
+      optIn?: () => Promise<void>;
+      optOut?: () => Promise<void>;
+    };
+  };
 }
 
 declare global {
@@ -154,6 +163,11 @@ export const requestNotificationPermission = async (): Promise<'granted' | 'deni
         ('Notification' in window && window.Notification.permission === 'granted');
 
       if (isGranted) {
+        try {
+          await oneSignal.User?.PushSubscription?.optIn?.();
+        } catch (optInErr) {
+          console.warn('OneSignal PushSubscription.optIn notice:', optInErr);
+        }
         window.dispatchEvent(new CustomEvent(ONESIGNAL_PERMISSION_GRANTED_EVENT));
         return 'granted';
       }

@@ -88,18 +88,11 @@ export const NotificationsBell: React.FC = () => {
     }
 
     try {
-      let granted = false;
-      if (window.__oneSignalReady && window.OneSignal?.Notifications) {
-        await window.OneSignal.Notifications.requestPermission();
-        granted =
-          Boolean(window.OneSignal.Notifications.permission) ||
-          ('Notification' in window && window.Notification.permission === 'granted');
-        setPermission(granted ? 'granted' : window.Notification.permission);
-      } else {
-        const res = await requestNotificationPermission();
-        setPermission(res);
-        granted = Boolean(window.__oneSignalReady && window.OneSignal?.Notifications?.permission) || res === 'granted';
-      }
+      const res = await requestNotificationPermission();
+      setPermission(res);
+      const granted =
+        Boolean(window.__oneSignalReady && window.OneSignal?.Notifications?.permission) ||
+        res === 'granted';
 
       if (granted) {
         window.dispatchEvent(new CustomEvent(ONESIGNAL_PERMISSION_GRANTED_EVENT));
