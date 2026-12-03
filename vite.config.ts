@@ -24,6 +24,9 @@ export default defineConfig(() => {
         'firebase/firestore',
         'lucide-react',
         'motion',
+        'motion/react',
+        '@capacitor/core',
+        '@capacitor/local-notifications',
       ],
     },
     build: {

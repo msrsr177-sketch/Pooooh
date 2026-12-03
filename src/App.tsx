@@ -14,25 +14,41 @@ import { Sidebar } from './components/layout/Sidebar';
 import { Footer } from './components/layout/Footer';
 import { recordAppVisit } from './utils/analyticsHelper';
 
+const lazyWithRetry = <T extends React.ComponentType<any>>(
+  importer: () => Promise<{ default: T }>
+) =>
+  lazy(async () => {
+    try {
+      return await importer();
+    } catch (firstError) {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      try {
+        return await importer();
+      } catch {
+        throw firstError;
+      }
+    }
+  });
+
 // Lazy-loaded Screens & Modals (Code Splitting)
-const LoginScreen = lazy(() => import('./components/auth/LoginScreen').then(m => ({ default: m.LoginScreen })));
-const AiMaintenanceModal = lazy(() => import('./components/ui/AiMaintenanceModal').then(m => ({ default: m.AiMaintenanceModal })));
-const OffersPopupModal = lazy(() => import('./components/ui/OffersPopupModal').then(m => ({ default: m.OffersPopupModal })));
-const SettingsModal = lazy(() => import('./components/ui/SettingsModal').then(m => ({ default: m.SettingsModal })));
-const FirstTimeNotificationPrompt = lazy(() => import('./components/ui/FirstTimeNotificationPrompt').then(m => ({ default: m.FirstTimeNotificationPrompt })));
+const LoginScreen = lazyWithRetry(() => import('./components/auth/LoginScreen').then(m => ({ default: m.LoginScreen })));
+const AiMaintenanceModal = lazyWithRetry(() => import('./components/ui/AiMaintenanceModal').then(m => ({ default: m.AiMaintenanceModal })));
+const OffersPopupModal = lazyWithRetry(() => import('./components/ui/OffersPopupModal').then(m => ({ default: m.OffersPopupModal })));
+const SettingsModal = lazyWithRetry(() => import('./components/ui/SettingsModal').then(m => ({ default: m.SettingsModal })));
+const FirstTimeNotificationPrompt = lazyWithRetry(() => import('./components/ui/FirstTimeNotificationPrompt').then(m => ({ default: m.FirstTimeNotificationPrompt })));
 
 // Lazy-loaded Pages (loaded on demand per route)
-const Home = lazy(() => import('./pages/Home').then(m => ({ default: m.Home })));
-const CategoryDetail = lazy(() => import('./pages/CategoryDetail').then(m => ({ default: m.CategoryDetail })));
-const Cart = lazy(() => import('./pages/Cart').then(m => ({ default: m.Cart })));
-const OrderHistory = lazy(() => import('./pages/OrderHistory').then(m => ({ default: m.OrderHistory })));
-const Admin = lazy(() => import('./pages/Admin').then(m => ({ default: m.Admin })));
-const ContactUs = lazy(() => import('./pages/ContactUs').then(m => ({ default: m.ContactUs })));
-const Stores = lazy(() => import('./pages/Stores').then(m => ({ default: m.Stores })));
-const StoreDetail = lazy(() => import('./pages/StoreDetail').then(m => ({ default: m.StoreDetail })));
-const Discounts = lazy(() => import('./pages/Discounts').then(m => ({ default: m.Discounts })));
-const LuckyWheel = lazy(() => import('./pages/LuckyWheel').then(m => ({ default: m.LuckyWheel })));
-const Profile = lazy(() => import('./pages/Profile').then(m => ({ default: m.Profile })));
+const Home = lazyWithRetry(() => import('./pages/Home').then(m => ({ default: m.Home })));
+const CategoryDetail = lazyWithRetry(() => import('./pages/CategoryDetail').then(m => ({ default: m.CategoryDetail })));
+const Cart = lazyWithRetry(() => import('./pages/Cart').then(m => ({ default: m.Cart })));
+const OrderHistory = lazyWithRetry(() => import('./pages/OrderHistory').then(m => ({ default: m.OrderHistory })));
+const Admin = lazyWithRetry(() => import('./pages/Admin').then(m => ({ default: m.Admin })));
+const ContactUs = lazyWithRetry(() => import('./pages/ContactUs').then(m => ({ default: m.ContactUs })));
+const Stores = lazyWithRetry(() => import('./pages/Stores').then(m => ({ default: m.Stores })));
+const StoreDetail = lazyWithRetry(() => import('./pages/StoreDetail').then(m => ({ default: m.StoreDetail })));
+const Discounts = lazyWithRetry(() => import('./pages/Discounts').then(m => ({ default: m.Discounts })));
+const LuckyWheel = lazyWithRetry(() => import('./pages/LuckyWheel').then(m => ({ default: m.LuckyWheel })));
+const Profile = lazyWithRetry(() => import('./pages/Profile').then(m => ({ default: m.Profile })));
 
 const PageLoaderFallback: React.FC = () => (
   <div className="min-h-[45vh] flex flex-col items-center justify-center gap-2.5 py-10" dir="rtl">

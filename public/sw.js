@@ -3,9 +3,9 @@
  * Runs at '/' scope alongside OneSignalSDKWorker.js (isolated under '/push/onesignal/')
  */
 
-const APP_SHELL_CACHE = 'newphone-shell-v1';
-const RUNTIME_CACHE = 'newphone-runtime-v1';
-const FONT_CACHE = 'newphone-fonts-v1';
+const APP_SHELL_CACHE = 'newphone-shell-v2';
+const RUNTIME_CACHE = 'newphone-runtime-v2';
+const FONT_CACHE = 'newphone-fonts-v2';
 
 const PRECACHE_URLS = [
   '/',
@@ -81,11 +81,15 @@ self.addEventListener('fetch', (event) => {
 
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // Never intercept API routes or OneSignal worker / external push / Firebase APIs
+  // Never intercept API routes, Vite internal endpoints, or OneSignal/Firebase APIs
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/push/onesignal/') ||
     url.pathname === '/OneSignalSDKWorker.js' ||
+    url.pathname.startsWith('/@vite') ||
+    url.pathname.startsWith('/@react-refresh') ||
+    url.pathname.startsWith('/@fs/') ||
+    url.pathname.startsWith('/@id/') ||
     BYPASS_HOSTS.some((host) => url.hostname === host || url.hostname.endsWith('.' + host))
   ) {
     return;
@@ -137,7 +141,31 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static assets (JS, CSS, TSX/TS dev modules, images, fonts, icons): Stale-While-Revalidate
+  // Dev-mode source & pre-bundled Vite deps: Network-First so dynamic imports never receive stale module hashes
+  if (
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith('/src/') || url.pathname.startsWith('/node_modules/'))
+  ) {
+    event.respondWith(
+      caches.open(RUNTIME_CACHE).then(async (cache) => {
+        try {
+          const networkRes = await fetch(request);
+          if (networkRes && networkRes.ok) {
+            cache.put(request, networkRes.clone()).catch(() => {});
+            return networkRes;
+          }
+          const cached = await cache.match(request);
+          return cached || networkRes;
+        } catch {
+          const cached = await cache.match(request);
+          return cached || Response.error();
+        }
+      })
+    );
+    return;
+  }
+
+  // Same-origin built static assets (/assets/*, images, fonts, icons): Stale-While-Revalidate
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.open(RUNTIME_CACHE).then(async (cache) => {
