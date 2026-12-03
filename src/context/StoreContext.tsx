@@ -85,6 +85,9 @@ interface StoreContextType {
   sidebarOpen: boolean;
   isLoading: boolean;
   isDbQuotaExceeded: boolean;
+  isOnline: boolean;
+  isSyncingData: boolean;
+  justReconnectedNotice: boolean;
   
   // Dynamic collections
   products: Product[];
@@ -666,19 +669,37 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   });
 
-  // Dynamic Store Data synchronization on boot (single cached fetch per auth user UID)
-  const fetchedStoreConfigUidRef = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    const uidKey = currentUser?.uid || 'anon';
-    if (fetchedStoreConfigUidRef.current === uidKey) return;
-    fetchedStoreConfigUidRef.current = uidKey;
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [isSyncingData, setIsSyncingData] = useState<boolean>(false);
+  const [justReconnectedNotice, setJustReconnectedNotice] = useState<boolean>(false);
+  const wasOfflineRef = useRef<boolean>(
+    typeof navigator !== 'undefined' ? !navigator.onLine : false
+  );
 
-    async function fetchStoreConfiguration() {
-      try {
-        const storeDocRef = doc(db, 'globals', 'store');
-        const docSnap = await getDoc(storeDocRef);
-        if (docSnap.exists()) {
-          const cloudData = docSnap.data();
+  // Dynamic Store Data synchronization (supports offline IndexedDB cache + automatic background sync on reconnect)
+  const syncStoreConfiguration = useCallback(async (forceServer = false) => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false && forceServer) {
+      return;
+    }
+    if (forceServer) {
+      setIsSyncingData(true);
+    }
+    try {
+      const storeDocRef = doc(db, 'globals', 'store');
+      let docSnap;
+      if (forceServer) {
+        try {
+          docSnap = await getDocFromServer(storeDocRef);
+        } catch {
+          docSnap = await getDoc(storeDocRef);
+        }
+      } else {
+        docSnap = await getDoc(storeDocRef);
+      }
+      if (docSnap.exists()) {
+        const cloudData = docSnap.data();
           
           const cloudDeletedProductIds = cloudData.deletedProductIds && Array.isArray(cloudData.deletedProductIds) ? cloudData.deletedProductIds : [];
           const cloudDeletedBannerIds = cloudData.deletedBannerIds && Array.isArray(cloudData.deletedBannerIds) ? cloudData.deletedBannerIds : [];
@@ -842,15 +863,60 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             localStorage.setItem('newphone_used_wheel_codes', JSON.stringify(cloudData.usedWheelCodes));
           }
         }
-      } catch (err: any) {
-        console.warn('Silent fallback: Could not load store state from cloud db, relying on cached data.', err);
-        if (err && (err.code === 'resource-exhausted' || err.message?.includes('quota') || err.message?.includes('Quota'))) {
-          setIsDbQuotaExceeded(true);
-        }
+    } catch (err: any) {
+      console.warn('Silent fallback: Could not load store state from cloud db, relying on cached data.', err);
+      if (err && (err.code === 'resource-exhausted' || err.message?.includes('quota') || err.message?.includes('Quota'))) {
+        setIsDbQuotaExceeded(true);
+      }
+    } finally {
+      if (forceServer) {
+        setIsSyncingData(false);
       }
     }
-    fetchStoreConfiguration();
-  }, [currentUser?.uid]); // Sync up only if auth user UID shifts
+  }, [currentUser?.uid, currentUser?.email]);
+
+  const fetchedStoreConfigUidRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const uidKey = currentUser?.uid || 'anon';
+    if (fetchedStoreConfigUidRef.current === uidKey) return;
+    fetchedStoreConfigUidRef.current = uidKey;
+    syncStoreConfiguration(false);
+  }, [currentUser?.uid, syncStoreConfiguration]); // Sync up only if auth user UID shifts
+
+  // Listen to browser online/offline transitions and auto-sync latest prices on reconnect
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let noticeTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const handleOffline = () => {
+      wasOfflineRef.current = true;
+      setIsOnline(false);
+      setJustReconnectedNotice(false);
+    };
+
+    const handleOnline = async () => {
+      setIsOnline(true);
+      const wasOffline = wasOfflineRef.current;
+      wasOfflineRef.current = false;
+      await syncStoreConfiguration(true);
+      if (wasOffline) {
+        setJustReconnectedNotice(true);
+        if (noticeTimer) clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => {
+          setJustReconnectedNotice(false);
+        }, 4000);
+      }
+    };
+
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+
+    return () => {
+      if (noticeTimer) clearTimeout(noticeTimer);
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [syncStoreConfiguration]);
 
   const productsRef = useRef(products);
   productsRef.current = products;
@@ -1745,6 +1811,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       sidebarOpen,
       isLoading,
       isDbQuotaExceeded,
+      isOnline,
+      isSyncingData,
+      justReconnectedNotice,
       products,
       adBanners,
       notifications,
@@ -1815,6 +1884,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       sidebarOpen,
       isLoading,
       isDbQuotaExceeded,
+      isOnline,
+      isSyncingData,
+      justReconnectedNotice,
       products,
       adBanners,
       notifications,

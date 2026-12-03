@@ -4,7 +4,7 @@
  */
 
 import React, { Suspense, lazy } from 'react';
-import { Smartphone } from 'lucide-react';
+import { Smartphone, WifiOff, RefreshCw, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -42,7 +42,14 @@ const PageLoaderFallback: React.FC = () => (
 );
 
 function StoreAppContent() {
-  const { activePage, isDbQuotaExceeded, isAiChatOpen } = useStore();
+  const {
+    activePage,
+    isDbQuotaExceeded,
+    isAiChatOpen,
+    isOnline,
+    isSyncingData,
+    justReconnectedNotice,
+  } = useStore();
   const { isSettingsModalOpen } = useTheme();
   const [hasLoadedAiChat, setHasLoadedAiChat] = React.useState(false);
 
@@ -90,6 +97,37 @@ function StoreAppContent() {
       
       {/* Top Header */}
       <Header />
+
+      {!isOnline && (
+        <div
+          id="offline-mode-banner"
+          className="bg-gradient-to-l from-amber-950/90 via-[#2a0a10]/95 to-amber-950/90 border-b border-amber-500/35 py-2 px-3 text-center text-[11px] sm:text-xs font-bold text-amber-200 flex items-center justify-center gap-2 shadow-sm"
+          dir="rtl"
+        >
+          <WifiOff size={14} className="text-amber-400 shrink-0 animate-pulse" />
+          <span>أنت تتصفح وضع عدم الاتصال (يتم عرض آخر أسعار محفوظة)</span>
+        </div>
+      )}
+
+      {isOnline && (isSyncingData || justReconnectedNotice) && (
+        <div
+          id="online-sync-banner"
+          className="bg-gradient-to-l from-emerald-950/90 via-[#052e23]/95 to-emerald-950/90 border-b border-emerald-500/35 py-2 px-3 text-center text-[11px] sm:text-xs font-bold text-emerald-200 flex items-center justify-center gap-2 shadow-sm animate-fade-in"
+          dir="rtl"
+        >
+          {isSyncingData ? (
+            <>
+              <RefreshCw size={14} className="text-emerald-400 shrink-0 animate-spin" />
+              <span>تمت استعادة الاتصال — جاري تحديث أحدث الأسعار والمنتجات...</span>
+            </>
+          ) : (
+            <>
+              <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
+              <span>تمت استعادة الاتصال وتحديث أحدث الأسعار تلقائياً ✅</span>
+            </>
+          )}
+        </div>
+      )}
 
       {isDbQuotaExceeded && (
         <div id="quota-exceeded-notice" className="bg-gradient-to-l from-amber-500/10 to-yellow-500/10 border-b border-amber-500/20 py-2.5 px-4 text-center text-xs font-black text-amber-500 flex items-center justify-center gap-2 animate-pulse-slow" dir="rtl">
@@ -174,8 +212,15 @@ function AuthenticatedApp() {
 
 export default function App() {
   React.useEffect(() => {
-    // Unregister legacy FCM / custom sw.js workers so OneSignalSDKWorker.js operates without SW scope conflicts
+    // Register PWA App Shell Service Worker at '/' alongside OneSignal (isolated under '/push/onesignal/')
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker
+        .register('/sw.js', { scope: '/' })
+        .catch((err) => {
+          console.warn('PWA Service Worker registration skipped:', err);
+        });
+
+      // Clean up only legacy FCM service worker if previously installed
       navigator.serviceWorker.getRegistrations().then((registrations) => {
         registrations.forEach((reg) => {
           const scriptUrl =
@@ -183,10 +228,7 @@ export default function App() {
             reg.waiting?.scriptURL ||
             reg.installing?.scriptURL ||
             '';
-          if (
-            scriptUrl.endsWith('/sw.js') ||
-            scriptUrl.endsWith('/firebase-messaging-sw.js')
-          ) {
+          if (scriptUrl.endsWith('/firebase-messaging-sw.js')) {
             reg.unregister().catch(() => {});
           }
         });

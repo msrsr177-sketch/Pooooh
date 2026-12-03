@@ -125,15 +125,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return clean;
   };
 
-  // 1. Validate Connection on boot (Critical Constraint)
+  // 1. Validate Connection on boot & re-check when internet returns
   useEffect(() => {
     async function testConnection() {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        return;
+      }
       try {
         await getDocFromServer(doc(db, 'test', 'connection'));
         setTestConnectionOk(true);
       } catch (error: any) {
         if (error instanceof Error && error.message.includes('the client is offline')) {
-          console.error("Please check your Firebase configuration. You appear to be offline.");
+          if (typeof navigator === 'undefined' || navigator.onLine) {
+            console.warn("Firestore connection is currently offline, operating from local persistent cache.");
+          }
         }
         // If error contains permission-denied or standard Firestore response, the connection is success
         if (error && (
@@ -145,6 +150,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
     testConnection();
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', testConnection);
+      return () => window.removeEventListener('online', testConnection);
+    }
   }, []);
 
   // 2. Auth state observer

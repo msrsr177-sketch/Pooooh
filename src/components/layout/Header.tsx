@@ -9,6 +9,7 @@ import { useStore } from '../../context/StoreContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationsBell } from './NotificationsBell';
+import { PWAInstallButton } from '../ui/PWAInstallButton';
 
 export const Header: React.FC = React.memo(() => {
   const { cart, toggleSidebar, activePage, selectedCategory, navigateTo, toggleAiChat, isAiChatOpen } = useStore();
@@ -172,8 +173,9 @@ export const Header: React.FC = React.memo(() => {
 
         </nav>
 
-        {/* LEFT SECTION: Settings Modal Trigger, Quick Dark Mode Toggle, and Notifications Bell */}
+        {/* LEFT SECTION: PWA Install, Quick Dark Mode Toggle, Settings, and Notifications Bell */}
         <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+          <PWAInstallButton variant="compact" />
           
           {/* Quick Dark Mode Manual Toggle */}
           <button

@@ -31,6 +31,7 @@ import { useStore } from '../../context/StoreContext';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { SUBCATEGORIES_LABELS } from '../../utils/data';
+import { PWAInstallButton } from '../ui/PWAInstallButton';
 
 interface CategoryDesignMeta {
   icon: React.ReactNode;
@@ -87,52 +88,55 @@ export const Sidebar: React.FC = React.memo(() => {
 
   if (!sidebarOpen) return null;
 
-  // Thematic design config for electronic services categories (matching Section 1 design)
+  const UNIFIED_CARD_CLASS = 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 border-rose-500/25';
+  const UNIFIED_CHEVRON_CLASS = 'text-rose-400';
+
+  // Thematic design config for electronic services categories (unified with phone_maintenance)
   const categoryDesignMeta: Record<string, CategoryDesignMeta> = {
     phone_maintenance: {
       icon: <Wrench size={18} className="text-rose-400" />,
-      containerClass: 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 border-rose-500/25',
-      chevronClass: 'text-rose-400'
+      containerClass: UNIFIED_CARD_CLASS,
+      chevronClass: UNIFIED_CHEVRON_CLASS
     },
     phone_software: {
-      icon: <Cpu size={18} className="text-amber-400" />,
-      containerClass: 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border-amber-500/25',
-      chevronClass: 'text-amber-400'
+      icon: <Cpu size={18} className="text-rose-400" />,
+      containerClass: UNIFIED_CARD_CLASS,
+      chevronClass: UNIFIED_CHEVRON_CLASS
     },
     console_games: {
-      icon: <Gamepad2 size={18} className="text-pink-400" />,
-      containerClass: 'bg-pink-500/10 hover:bg-pink-500/20 text-pink-200 border-pink-500/25',
-      chevronClass: 'text-pink-400'
+      icon: <Gamepad2 size={18} className="text-rose-400" />,
+      containerClass: UNIFIED_CARD_CLASS,
+      chevronClass: UNIFIED_CHEVRON_CLASS
     },
     social_media: {
-      icon: <Share2 size={18} className="text-violet-400" />,
-      containerClass: 'bg-violet-500/10 hover:bg-violet-500/20 text-violet-200 border-violet-500/25',
-      chevronClass: 'text-violet-400'
+      icon: <Share2 size={18} className="text-rose-400" />,
+      containerClass: UNIFIED_CARD_CLASS,
+      chevronClass: UNIFIED_CHEVRON_CLASS
     },
     mobile_games: {
-      icon: <Smartphone size={18} className="text-emerald-400" />,
-      containerClass: 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-200 border-emerald-500/25',
-      chevronClass: 'text-emerald-400'
+      icon: <Smartphone size={18} className="text-rose-400" />,
+      containerClass: UNIFIED_CARD_CLASS,
+      chevronClass: UNIFIED_CHEVRON_CLASS
     },
     currency: {
-      icon: <Coins size={18} className="text-yellow-400" />,
-      containerClass: 'bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-200 border-yellow-500/25',
-      chevronClass: 'text-yellow-400'
+      icon: <Coins size={18} className="text-rose-400" />,
+      containerClass: UNIFIED_CARD_CLASS,
+      chevronClass: UNIFIED_CHEVRON_CLASS
     },
     applications: {
-      icon: <Layers size={18} className="text-sky-400" />,
-      containerClass: 'bg-sky-500/10 hover:bg-sky-500/20 text-sky-200 border-sky-500/25',
-      chevronClass: 'text-sky-400'
+      icon: <Layers size={18} className="text-rose-400" />,
+      containerClass: UNIFIED_CARD_CLASS,
+      chevronClass: UNIFIED_CHEVRON_CLASS
     },
     physical: {
-      icon: <ShoppingBag size={18} className="text-orange-400" />,
-      containerClass: 'bg-orange-500/10 hover:bg-orange-500/20 text-orange-200 border-orange-500/25',
-      chevronClass: 'text-orange-400'
+      icon: <ShoppingBag size={18} className="text-rose-400" />,
+      containerClass: UNIFIED_CARD_CLASS,
+      chevronClass: UNIFIED_CHEVRON_CLASS
     },
     icloud: {
-      icon: <Cloud size={18} className="text-sky-400" />,
-      containerClass: 'bg-sky-500/10 hover:bg-sky-500/20 text-sky-200 border-sky-500/25',
-      chevronClass: 'text-sky-400'
+      icon: <Cloud size={18} className="text-rose-400" />,
+      containerClass: UNIFIED_CARD_CLASS,
+      chevronClass: UNIFIED_CHEVRON_CLASS
     }
   };
 
@@ -174,8 +178,8 @@ export const Sidebar: React.FC = React.memo(() => {
           </button>
         </div>
 
-        {/* SECTION 1: Featured & Quick Services (المجموعة الأولى) */}
-        <div className="p-2.5 border-b border-white/10 space-y-1.5">
+        {/* SECTION 1: Featured & Quick Services (المجموعة الأولى - موحدة بلون صيانة الهواتف) */}
+        <div className="p-2.5 border-b border-rose-900/30 space-y-1.5">
           
           {/* 1. Home Link */}
           <button
@@ -183,10 +187,10 @@ export const Sidebar: React.FC = React.memo(() => {
               navigateTo('home');
               toggleSidebar(false);
             }}
-            className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black bg-rose-600/15 hover:bg-rose-600/25 text-rose-200 border border-rose-500/25 transition-all shadow-sm cursor-pointer"
+            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black transition-all shadow-sm border cursor-pointer ${UNIFIED_CARD_CLASS}`}
           >
             <div className="flex items-center gap-2">
-              <Home size={16} className="text-amber-400" />
+              <Home size={18} className="text-rose-400" />
               <span>الرئيسية نيو فون</span>
             </div>
             <ChevronLeft size={14} className="text-rose-400" />
@@ -198,7 +202,7 @@ export const Sidebar: React.FC = React.memo(() => {
               navigateTo('profile');
               toggleSidebar(false);
             }}
-            className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/25 transition-all shadow-sm cursor-pointer"
+            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black transition-all shadow-sm border cursor-pointer ${UNIFIED_CARD_CLASS}`}
           >
             <div className="flex items-center gap-2">
               {userProfile?.photoURL ? (
@@ -207,19 +211,19 @@ export const Sidebar: React.FC = React.memo(() => {
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className="w-4 h-4 rounded-full object-cover border border-amber-400/70"
+                  className="w-4.5 h-4.5 rounded-full object-cover border border-rose-400/70"
                 />
               ) : (
-                <User size={16} className="text-amber-400" />
+                <User size={18} className="text-rose-400" />
               )}
               <span>بروفايل</span>
               {profileUnreadCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black leading-none">
+                <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black leading-none">
                   {profileUnreadCount}
                 </span>
               )}
             </div>
-            <ChevronLeft size={14} className="text-indigo-400" />
+            <ChevronLeft size={14} className="text-rose-400" />
           </button>
 
           {/* 2. Discounts Link */}
@@ -228,10 +232,10 @@ export const Sidebar: React.FC = React.memo(() => {
               navigateTo('discounts');
               toggleSidebar(false);
             }}
-            className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition-all shadow-sm cursor-pointer"
+            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black transition-all shadow-sm border cursor-pointer ${UNIFIED_CARD_CLASS}`}
           >
             <div className="flex items-center gap-2">
-              <span className="text-base">🏷️</span>
+              <Sparkles size={18} className="text-rose-400" />
               <span>خصومات</span>
             </div>
             <ChevronLeft size={14} className="text-rose-400" />
@@ -243,13 +247,13 @@ export const Sidebar: React.FC = React.memo(() => {
               toggleSidebar(false);
               toggleAiChat(true);
             }}
-            className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black bg-gradient-to-r from-amber-500/20 via-rose-500/20 to-amber-500/20 hover:from-amber-500/30 hover:to-rose-500/30 text-amber-300 border border-amber-500/30 transition-all shadow-md cursor-pointer"
+            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black transition-all shadow-sm border cursor-pointer ${UNIFIED_CARD_CLASS}`}
           >
             <div className="flex items-center gap-2">
-              <Bot size={16} className="text-amber-400 animate-bounce-slow" />
+              <Bot size={18} className="text-rose-400" />
               <span>فني الصيانة الذكي AI</span>
             </div>
-            <ChevronLeft size={14} className="text-amber-400" />
+            <ChevronLeft size={14} className="text-rose-400" />
           </button>
 
           {/* 4. Lucky Wheel (عجلة الحظ لزبائن الصيانة) */}
@@ -258,13 +262,13 @@ export const Sidebar: React.FC = React.memo(() => {
               navigateTo('lucky-wheel');
               toggleSidebar(false);
             }}
-            className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black bg-gradient-to-r from-amber-500/20 via-rose-500/20 to-amber-500/20 hover:from-amber-500/30 hover:to-rose-500/30 text-amber-300 border border-amber-500/30 transition-all shadow-md cursor-pointer"
+            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black transition-all shadow-sm border cursor-pointer ${UNIFIED_CARD_CLASS}`}
           >
             <div className="flex items-center gap-2">
-              <span className="text-base">🎡</span>
+              <Sparkles size={18} className="text-rose-400" />
               <span>عجلة الحظ</span>
             </div>
-            <ChevronLeft size={14} className="text-amber-400" />
+            <ChevronLeft size={14} className="text-rose-400" />
           </button>
 
           {/* 5. Stores Link */}
@@ -273,13 +277,13 @@ export const Sidebar: React.FC = React.memo(() => {
               navigateTo('stores');
               toggleSidebar(false);
             }}
-            className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/25 transition-all shadow-sm cursor-pointer"
+            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black transition-all shadow-sm border cursor-pointer ${UNIFIED_CARD_CLASS}`}
           >
             <div className="flex items-center gap-2">
-              <Store size={16} className="text-amber-400" />
+              <Store size={18} className="text-rose-400" />
               <span>المتاجر المستقلة</span>
             </div>
-            <ChevronLeft size={14} className="text-amber-400" />
+            <ChevronLeft size={14} className="text-rose-400" />
           </button>
 
           {/* 6. Contact Link */}
@@ -288,17 +292,17 @@ export const Sidebar: React.FC = React.memo(() => {
               navigateTo('contact');
               toggleSidebar(false);
             }}
-            className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/25 transition-all shadow-sm cursor-pointer"
+            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-right text-xs font-black transition-all shadow-sm border cursor-pointer ${UNIFIED_CARD_CLASS}`}
           >
             <div className="flex items-center gap-2">
-              <Phone size={16} className="text-teal-400 animate-pulse" />
+              <Phone size={18} className="text-rose-400" />
               <span>تواصل معنا</span>
             </div>
-            <ChevronLeft size={14} className="text-teal-400" />
+            <ChevronLeft size={14} className="text-rose-400" />
           </button>
         </div>
 
-        {/* SECTION 2: Electronic Services Categories (أقسام الخدمات الإلكترونية) - STYLED IDENTICALLY TO SECTION 1 */}
+        {/* SECTION 2: Electronic Services Categories (أقسام الخدمات الإلكترونية) */}
         <div className="flex-1 py-3 px-2.5 space-y-2">
           <div className="px-1.5 pb-0.5 text-[11px] font-black text-rose-300/80 uppercase tracking-wider text-right flex items-center justify-between">
             <span>أقسام الخدمات الإلكترونية</span>
@@ -309,9 +313,9 @@ export const Sidebar: React.FC = React.memo(() => {
                 const isSelectedCat = selectedCategory === section.id;
                 const isSectionOpen = openSections[section.id];
                 const meta = categoryDesignMeta[section.id] || {
-                  icon: <Layers size={16} className="text-amber-400" />,
-                  containerClass: 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border-amber-500/25',
-                  chevronClass: 'text-amber-400'
+                  icon: <Layers size={18} className="text-rose-400" />,
+                  containerClass: UNIFIED_CARD_CLASS,
+                  chevronClass: UNIFIED_CHEVRON_CLASS
                 };
 
                 return (
@@ -368,29 +372,26 @@ export const Sidebar: React.FC = React.memo(() => {
           </nav>
         </div>
 
-        {/* Settings & Dark Mode Quick Button in Sidebar */}
-        <div className="p-2.5 bg-black/30 border-t border-white/5">
+        {/* Settings & Dark Mode Quick Button + PWA Install in Sidebar */}
+        <div className="p-2.5 bg-black/30 border-t border-rose-900/30 space-y-2">
+          <PWAInstallButton variant="sidebar" onAfterAction={() => toggleSidebar(false)} />
           <button
             onClick={() => {
               openSettingsModal();
               toggleSidebar(false);
             }}
-            className="w-full flex items-center justify-between p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 hover:text-white transition-all cursor-pointer group"
+            className="w-full flex items-center justify-between p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-200 hover:text-white transition-all cursor-pointer group"
           >
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center justify-center">
                 {isDarkMode ? <Moon size={14} /> : <Sun size={14} />}
               </div>
               <div className="text-right">
-                <span className="text-[11px] font-black block text-white">إعدادات المظهر والوضع الليلي ⚙️</span>
-                <span className="text-[9px] text-slate-400">ضبط التباين وراحة العين في الظلام</span>
+                <span className="text-[11px] font-black block text-rose-100">إعدادات المظهر والوضع الليلي ⚙️</span>
+                <span className="text-[9px] text-rose-300/75">ضبط التباين وراحة العين في الظلام</span>
               </div>
             </div>
-            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${
-              isDarkMode 
-                ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' 
-                : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
-            }`}>
+            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full border bg-rose-500/15 text-rose-300 border-rose-500/30">
               {isDarkMode ? 'مظلم 🌙' : 'عادي ☀️'}
             </span>
           </button>
