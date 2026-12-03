@@ -98,41 +98,35 @@ export const handler = async (event: NetlifyEvent) => {
       contents.push({ role: 'user', parts: [{ text: message }] });
     }
 
-    const modelsToTry = ['gemini-2.5-flash', 'gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
+    const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'];
     let reply = '';
     let lastErr: any = null;
 
     for (const modelName of modelsToTry) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          const response = await ai.models.generateContent({
-            model: modelName,
-            contents,
-            config: {
-              systemInstruction: SYSTEM_INSTRUCTION,
-            },
-          });
-          reply = response.text?.trim() || '';
-          if (reply) break;
-        } catch (err: any) {
-          lastErr = err;
-          const msg = String(err?.message || '');
-          const isNotFound =
-            err?.status === 404 ||
-            msg.includes('404') ||
-            msg.includes('NOT_FOUND');
-          const isTransient =
-            err?.status === 503 ||
-            err?.status === 429 ||
-            msg.includes('503') ||
-            msg.includes('UNAVAILABLE') ||
-            msg.includes('RESOURCE_EXHAUSTED');
-          if (isNotFound) break;
-          if (!isTransient) break;
-          await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
-        }
+      try {
+        const response = await ai.models.generateContent({
+          model: modelName,
+          contents,
+          config: {
+            systemInstruction: SYSTEM_INSTRUCTION,
+          },
+        });
+        reply = response.text?.trim() || '';
+        if (reply) break;
+      } catch (err: any) {
+        lastErr = err;
+        const msg = String(err?.message || '');
+        const isRecoverable =
+          err?.status === 404 ||
+          err?.status === 503 ||
+          err?.status === 429 ||
+          msg.includes('404') ||
+          msg.includes('NOT_FOUND') ||
+          msg.includes('503') ||
+          msg.includes('UNAVAILABLE') ||
+          msg.includes('RESOURCE_EXHAUSTED');
+        if (!isRecoverable) break;
       }
-      if (reply) break;
     }
 
     if (!reply) {
