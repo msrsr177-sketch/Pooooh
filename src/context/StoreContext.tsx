@@ -175,7 +175,8 @@ const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
     iconType: 'discount',
     productId: 'g-mob-pubg-2',
     category: 'games',
-    time: 'منذ ساعتين',
+    time: 'الأربعاء 2 ديسمبر • 02:30 م',
+    createdAt: '2026-12-02T14:30:00',
     code: 'NP_PUBG_15'
   },
   {
@@ -187,7 +188,8 @@ const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
     iconType: 'gift',
     productId: 'c-tiktok-1',
     category: 'currency',
-    time: 'منذ 5 ساعات',
+    time: 'الأربعاء 2 ديسمبر • 11:15 ص',
+    createdAt: '2026-12-02T11:15:00',
     code: 'NP_COINS'
   },
   {
@@ -199,7 +201,8 @@ const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
     iconType: 'new',
     productId: 'app-netflix-1',
     category: 'applications',
-    time: 'اليوم',
+    time: 'الثلاثاء 1 ديسمبر • 08:15 م',
+    createdAt: '2026-12-01T20:15:00',
     code: 'NP_NETFLIX'
   },
   {
@@ -211,7 +214,8 @@ const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
     iconType: 'discount',
     productId: 'sm-boost-1',
     category: 'social_media',
-    time: 'بالأمس'
+    time: 'الإثنين 30 نوفمبر • 05:40 م',
+    createdAt: '2026-11-30T17:40:00'
   }
 ];
 
@@ -1418,7 +1422,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const addNotification = async (notif: NotificationItem): Promise<boolean> => {
-    const updated = [notif, ...notifications];
+    const enrichedNotif: NotificationItem = {
+      ...notif,
+      createdAt: notif.createdAt || new Date().toISOString(),
+    };
+    const updated = [enrichedNotif, ...notifications];
     setNotifications(updated);
     return await commitStoreState(products, adBanners, updated, categoriesOrder, deletedProductIds, deletedBannerIds);
   };

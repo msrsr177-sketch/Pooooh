@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Bell, Tag, Sparkles, ArrowLeft, Flame, Copy, Check, X } from 'lucide-react';
+import { Bell, Tag, Sparkles, ArrowLeft, Flame, Copy, Check, X, Clock } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { NotificationItem } from '../../types';
 import { 
@@ -13,7 +13,8 @@ import {
   requestNotificationPermission, 
   openNativeAppSettings,
   subscribeOneSignalPermissionChange,
-  ONESIGNAL_PERMISSION_GRANTED_EVENT
+  ONESIGNAL_PERMISSION_GRANTED_EVENT,
+  formatNotificationTime
 } from '../../utils/notificationsHelper';
 
 export const NotificationsBell: React.FC = () => {
@@ -267,10 +268,16 @@ export const NotificationsBell: React.FC = () => {
 
                   <div className="flex-1 space-y-1.5 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`text-[9px] font-black px-2 py-0.5 rounded-md ${notif.badgeColor}`}>
+                      <span className={`text-[9px] font-black px-2 py-0.5 rounded-md truncate ${notif.badgeColor}`}>
                         {notif.badge}
                       </span>
-                      <span className="text-[9px] text-slate-400 font-bold">{notif.time}</span>
+                      <span
+                        className="inline-flex items-center gap-1 text-[11px] text-slate-400/90 font-medium whitespace-nowrap shrink-0 tabular-nums"
+                        dir="rtl"
+                      >
+                        <Clock size={11} className="text-slate-400/80 shrink-0" />
+                        <span>{formatNotificationTime(notif)}</span>
+                      </span>
                     </div>
                     
                     <h5 className="font-extrabold text-xs sm:text-[13px] text-white group-hover:text-amber-400 transition-colors leading-snug">

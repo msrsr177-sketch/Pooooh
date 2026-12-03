@@ -64,6 +64,7 @@ export interface NotificationItem {
   productId?: string;
   category?: string;
   time: string;
+  createdAt?: string | number;
   code?: string;
 }
 

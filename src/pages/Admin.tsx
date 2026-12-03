@@ -56,6 +56,7 @@ import { Order } from '../types';
 import { AdminLuckyWheelManagement } from '../components/admin/AdminLuckyWheelManagement';
 import { AdminAnalyticsTab } from '../components/admin/AdminAnalyticsTab';
 import { AdminUserInboxTab } from '../components/admin/AdminUserInboxTab';
+import { formatNotificationTime } from '../utils/notificationsHelper';
 
 const AdminOrdersFilterAndList: React.FC<{
   orders: Order[];
@@ -1507,6 +1508,7 @@ export const Admin: React.FC = () => {
       badgeColor = 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20';
     }
 
+    const nowIso = new Date().toISOString();
     const notifItem: NotificationItem = {
       id: 'notif-' + Date.now(),
       title,
@@ -1516,7 +1518,8 @@ export const Admin: React.FC = () => {
       iconType: (newNotif.iconType as 'discount' | 'new' | 'gift') || 'discount',
       productId: newNotif.productId || undefined,
       category: newNotif.category || undefined,
-      time: 'الآن 📣',
+      time: formatNotificationTime(nowIso),
+      createdAt: nowIso,
       code: newNotif.code || undefined
     };
 
@@ -4551,7 +4554,10 @@ export const Admin: React.FC = () => {
                         <h4 className="font-extrabold text-white text-xs sm:text-[13px]">{notif.title}</h4>
                         <p className="text-[11px] text-slate-400 max-w-xl font-medium mt-1 leading-relaxed">{notif.desc}</p>
                         <div className="flex items-center gap-3 mt-1.5">
-                          <span className="text-[9px] text-slate-450 font-bold">{notif.time}</span>
+                          <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 font-medium tabular-nums">
+                            <Clock size={11} className="text-slate-400/80 shrink-0" />
+                            <span>{formatNotificationTime(notif)}</span>
+                          </span>
                           {notif.code && (
                             <span className="text-[9px] bg-slate-950/80 px-2 py-0.5 rounded text-amber-400 font-mono font-black uppercase">
                               كوبون: {notif.code}

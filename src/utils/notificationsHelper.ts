@@ -282,3 +282,128 @@ export const openNativeAppSettings = (): boolean => {
   }
   return false;
 };
+
+const ARABIC_WEEKDAYS = [
+  'الأحد',
+  'الإثنين',
+  'الثلاثاء',
+  'الأربعاء',
+  'الخميس',
+  'الجمعة',
+  'السبت',
+];
+
+const ARABIC_MONTHS = [
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+];
+
+const DEFAULT_LEGACY_NOTIFICATION_DATE = new Date(2026, 11, 1, 14, 0, 0);
+
+const parsePossibleTimestamp = (value: unknown): Date | null => {
+  if (value === null || value === undefined || value === '') return null;
+
+  if (value instanceof Date) {
+    return isNaN(value.getTime()) ? null : value;
+  }
+
+  if (typeof value === 'number') {
+    const ms = value < 1e12 ? value * 1000 : value;
+    const d = new Date(ms);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    if (/^\d{10,14}$/.test(trimmed)) {
+      const num = Number(trimmed);
+      const ms = trimmed.length <= 10 ? num * 1000 : num;
+      const d = new Date(ms);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    const d = new Date(trimmed);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  if (typeof value === 'object') {
+    const obj = value as { toDate?: () => Date; seconds?: number };
+    if (typeof obj.toDate === 'function') {
+      const d = obj.toDate();
+      return d instanceof Date && !isNaN(d.getTime()) ? d : null;
+    }
+    if (typeof obj.seconds === 'number') {
+      const d = new Date(obj.seconds * 1000);
+      return isNaN(d.getTime()) ? null : d;
+    }
+  }
+
+  return null;
+};
+
+/**
+ * Formats a notification's timestamp into concise Arabic 12h date/time:
+ * - Today: "اليوم • 03:50 ص"
+ * - Older: "الأربعاء 2 ديسمبر • 08:15 م"
+ * Falls back to extracting epoch ms from `notif-<ms>` IDs or a neat default date for legacy items.
+ */
+export const formatNotificationTime = (
+  input?:
+    | { id?: string; createdAt?: unknown }
+    | string
+    | number
+    | Date
+    | null
+): string => {
+  let resolvedDate: Date | null = null;
+
+  if (input && typeof input === 'object' && !(input instanceof Date)) {
+    const maybeNotif = input as { id?: string; createdAt?: unknown };
+    resolvedDate = parsePossibleTimestamp(maybeNotif.createdAt);
+
+    if (!resolvedDate && typeof maybeNotif.id === 'string') {
+      const idMatch = maybeNotif.id.match(/^notif-(\d{12,14})$/);
+      if (idMatch) {
+        resolvedDate = parsePossibleTimestamp(Number(idMatch[1]));
+      }
+    }
+  } else {
+    resolvedDate = parsePossibleTimestamp(input);
+  }
+
+  if (!resolvedDate) {
+    resolvedDate = DEFAULT_LEGACY_NOTIFICATION_DATE;
+  }
+
+  const rawHours = resolvedDate.getHours();
+  const period = rawHours >= 12 ? 'م' : 'ص';
+  const hours12 = rawHours % 12 === 0 ? 12 : rawHours % 12;
+  const hoursStr = String(hours12).padStart(2, '0');
+  const minsStr = String(resolvedDate.getMinutes()).padStart(2, '0');
+  const timePart = `${hoursStr}:${minsStr} ${period}`;
+
+  const now = new Date();
+  const isToday =
+    resolvedDate.getFullYear() === now.getFullYear() &&
+    resolvedDate.getMonth() === now.getMonth() &&
+    resolvedDate.getDate() === now.getDate();
+
+  if (isToday) {
+    return `اليوم • ${timePart}`;
+  }
+
+  const weekday = ARABIC_WEEKDAYS[resolvedDate.getDay()];
+  const dayNum = resolvedDate.getDate();
+  const monthName = ARABIC_MONTHS[resolvedDate.getMonth()];
+  return `${weekday} ${dayNum} ${monthName} • ${timePart}`;
+};
